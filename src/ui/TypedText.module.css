@@ -1,0 +1,12 @@
+/* The full text is invisible and keeps the size; the typed text sits in the same cell on top of it. */
+.wrap {
+  display: inline-grid;
+}
+
+.wrap > * {
+  grid-area: 1 / 1;
+}
+
+.ghost {
+  visibility: hidden;
+}

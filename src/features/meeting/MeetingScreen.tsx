@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { meets } from '../../content/conditions';
 import { BALANCE } from '../../content/balance';
 import { meetings, partner } from '../../content/meetings';
 import { progressOf, useGame } from '../../state/store';
 import { GameImage } from '../../ui/GameImage';
+import { TypedText } from '../../ui/TypedText';
 import styles from './MeetingScreen.module.css';
 
 /**
@@ -28,7 +29,7 @@ export function MeetingScreen() {
         </aside>
 
         <div className={styles.talk}>
-          <p className={styles.bubble}>{open ? open.partnerSays : partner.greeting}</p>
+          <p className={styles.bubble}><TypedText text={open ? open.partnerSays : partner.greeting} /></p>
 
           {!open ? (
             <>
@@ -81,6 +82,7 @@ export function MeetingScreen() {
                       value={save.meetings[open.id]?.[prompt.id] ?? ''}
                       onChange={(e) => saveMeetingAnswer(open.id, prompt.id, e.target.value)}
                     />
+                    <WhatsonReply key={open.id + prompt.id} answer={save.meetings[open.id]?.[prompt.id] ?? ''} reply={prompt.reply} />
                   </li>
                 ))}
               </ol>
@@ -104,5 +106,24 @@ export function MeetingScreen() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Whatson answers in the chat a moment after the player stops writing. An answer written before is shown at once. */
+function WhatsonReply({ answer, reply }: { answer: string; reply: string }) {
+  const written = answer.trim().length >= 12;
+  const [wasThere] = useState(written);
+  const [shown, setShown] = useState(written);
+  useEffect(() => {
+    if (!written || shown) return;
+    const timer = window.setTimeout(() => setShown(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [answer, written, shown]);
+
+  if (!shown) return null;
+  return (
+    <p className={styles.reply} role="status">
+      <strong>Whatson:</strong> {wasThere ? reply : <TypedText text={reply} startDelay={600} />}
+    </p>
   );
 }

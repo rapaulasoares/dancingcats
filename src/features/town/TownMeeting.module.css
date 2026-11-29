@@ -638,6 +638,18 @@
   line-height: 1.4;
 }
 
+/* Whatson's comment: an invisible copy keeps the size while the typed text sits on top of it. */
+.chatLine {
+  position: relative;
+  display: block;
+  margin-top: 0.2rem;
+}
+
+.chatTyped {
+  position: absolute;
+  inset: 0;
+}
+
 /* The resident's question is typed out letter by letter over an invisible copy of itself. */
 .ghost {
   display: block;

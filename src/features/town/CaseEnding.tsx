@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useGame } from '../../state/store';
 import { play } from '../../ui/sound';
 import { SoundToggle } from '../../ui/SoundToggle';
+import { Typewriter } from '../../ui/Typewriter';
 import { formatPlayTime } from '../clock/PlayClock';
 import styles from './CaseEnding.module.css';
 
@@ -100,7 +101,15 @@ export function CaseEnding({
       </section>
       <aside className={solved ? styles.noteLate : styles.note} aria-label="A note from Whatson">
         <span className={styles.tape} aria-hidden="true" />
-        <p className={styles.noteText}>{note}</p>
+        {/* The note is "written" after it lands on the desk: typing dots, then the letters. */}
+        <p className={styles.noteText}>
+          <span className={styles.noteGhost} aria-hidden="true">
+            {note}
+          </span>
+          <span className={styles.noteTyped}>
+            <Typewriter text={note} msPerChar={22} startDelay={solved ? 4500 : 1500} />
+          </span>
+        </p>
         <p className={styles.noteSign}>— Whatson</p>
       </aside>
       </div>

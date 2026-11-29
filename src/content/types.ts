@@ -179,7 +179,8 @@ export interface Meeting {
   /** What the partner says when the talk begins. */
   partnerSays: string;
   availableWhen: Condition;
-  prompts: { id: string; text: string }[];
+  /** `reply` is what Whatson says after the player has written an answer. It never says if the answer is right. */
+  prompts: { id: string; text: string; reply: string }[];
 }
 
 export type Dimension =

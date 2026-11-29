@@ -174,3 +174,15 @@
     display: none;
   }
 }
+
+/* Whatson's answer under what the player wrote, like a chat message. */
+.reply {
+  margin: 0.4rem 0 0 1.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.2rem 1rem 1rem 1rem;
+  background: var(--sea-light);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1.25;
+}

@@ -4,6 +4,7 @@ import { reflection } from '../../content/reflection';
 import { buildProfile } from '../../state/scoring';
 import { useGame } from '../../state/store';
 import { GameImage } from '../../ui/GameImage';
+import { TypedText } from '../../ui/TypedText';
 import { formatPlayTime } from '../clock/PlayClock';
 import styles from './ReflectionScreen.module.css';
 
@@ -33,7 +34,7 @@ export function ReflectionScreen() {
             nothing here is scored.
           </p>
           <p className={styles.whatsonSays}>
-            {partner.greeting}
+            <TypedText text={partner.greeting} />
           </p>
           </div>
         </header>

@@ -156,7 +156,16 @@ export function TownMeeting() {
                 : '😟 A worried murmur runs through the square…'}
             </p>
             <p className={styles.whatsonSays}>
-              <strong>Whatson:</strong> {reaction.comment}
+              <strong>Whatson:</strong>{' '}
+              {/* Like a chat: "typing" dots first, then the comment appears letter by letter over an invisible copy. */}
+              <span className={styles.chatLine}>
+                <span className={styles.ghost} aria-hidden="true">
+                  {reaction.comment}
+                </span>
+                <span className={styles.chatTyped}>
+                  <Typewriter key={`${reaction.index}-${reaction.comment}`} text={reaction.comment} msPerChar={14} startDelay={900} />
+                </span>
+              </span>
             </p>
           </div>
           <div className={styles.corner}>
