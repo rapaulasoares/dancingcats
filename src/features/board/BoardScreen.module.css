@@ -106,6 +106,30 @@
   z-index: 100000;
 }
 
+/* The pin of a card with a string, drawn over the string so the string ends underneath it. Same look as the card's own pin. */
+.topPin {
+  position: absolute;
+  z-index: 100001;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f1d98d, #b98f2f 65%, #7a5c17);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.topPin_important {
+  background: radial-gradient(circle at 35% 30%, #f08a7e, var(--pin-important) 65%, #7d251d);
+}
+
+.topPin_unsure {
+  background: radial-gradient(circle at 35% 30%, #fff0b8, var(--pin-unsure) 65%, #8a6a14);
+}
+
+.topPin_notRelevant {
+  background: radial-gradient(circle at 35% 30%, #c9d0d6, var(--pin-not-relevant) 65%, #48515a);
+}
+
 .string {
   stroke: var(--stamp-red);
   stroke-width: 5;

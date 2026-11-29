@@ -367,6 +367,21 @@ export function BoardScreen({ readOnly = false }: { readOnly?: boolean }) {
               return <line key={link.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={styles.string} />;
             })}
           </svg>
+
+          {/* A tied string ends under the pin: the pins of tied cards are drawn again on top of the strings. */}
+          {[...new Set(board.links.flatMap((link) => [link.from, link.to]))].map((id) => {
+            const item = board.items[id];
+            const a = item ? anchor(id) : null;
+            if (!item || !a) return null;
+            return (
+              <span
+                key={id}
+                aria-hidden="true"
+                className={`${styles.topPin} ${item.tag ? styles[`topPin_${item.tag}`] : ''}`}
+                style={{ left: a.x - 11, top: a.y - 13 }}
+              />
+            );
+          })}
         </div>
       </div>
 
