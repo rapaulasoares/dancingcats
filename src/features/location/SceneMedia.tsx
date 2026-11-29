@@ -32,7 +32,7 @@ export function SceneMedia({ image, alt, video, cut }: Props) {
           <LoopVideo
             src={`${import.meta.env.BASE_URL}images/${video}`}
             className={styles.video}
-            fade={cut ? 0 : undefined}
+            cut={cut}
             onPlaying={() => setPlaying(true)}
             onFail={() => setFailed(true)}
           />
