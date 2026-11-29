@@ -267,36 +267,34 @@ export function BoardScreen({ readOnly = false }: { readOnly?: boolean }) {
             </p>
           )}
 
-          {/* Strings lie on the cork, under the papers, tied from pin to pin. */}
-          <svg className={styles.strings} width={BOARD.width} height={BOARD.height} aria-hidden={!connecting}>
-            {board.links.map((link) => {
-              const a = anchor(link.from);
-              const b = anchor(link.to);
-              if (!a || !b) return null;
-              return (
-                <g key={link.id}>
-                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={styles.string} />
-                  {connecting && (
-                    <line
-                      x1={a.x}
-                      y1={a.y}
-                      x2={b.x}
-                      y2={b.y}
-                      className={styles.stringHit}
-                      role="button"
-                      tabIndex={0}
-                      aria-label="Cut this string"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={() => removeLink(link.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') removeLink(link.id);
-                      }}
-                    />
-                  )}
-                </g>
-              );
-            })}
-          </svg>
+          {/* The wide, invisible lines for cutting a string stay under the papers, so they never block a card. */}
+          {connecting && (
+            <svg className={styles.strings} width={BOARD.width} height={BOARD.height}>
+              {board.links.map((link) => {
+                const a = anchor(link.from);
+                const b = anchor(link.to);
+                if (!a || !b) return null;
+                return (
+                  <line
+                    key={link.id}
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    className={styles.stringHit}
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Cut this string"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => removeLink(link.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') removeLink(link.id);
+                    }}
+                  />
+                );
+              })}
+            </svg>
+          )}
 
           {evidence.map((id) => {
             const p = position(id);
@@ -359,6 +357,16 @@ export function BoardScreen({ readOnly = false }: { readOnly?: boolean }) {
               />
             );
           })}
+
+          {/* The strings are pinned on top of the papers, tied from pin to pin. They let every tap through. */}
+          <svg className={`${styles.strings} ${styles.stringsTop}`} width={BOARD.width} height={BOARD.height} aria-hidden="true">
+            {board.links.map((link) => {
+              const a = anchor(link.from);
+              const b = anchor(link.to);
+              if (!a || !b) return null;
+              return <line key={link.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={styles.string} />;
+            })}
+          </svg>
         </div>
       </div>
 

@@ -101,6 +101,11 @@
   overflow: visible;
 }
 
+/* The visible strings lie over the papers, above every card and note. */
+.stringsTop {
+  z-index: 100000;
+}
+
 .string {
   stroke: var(--stamp-red);
   stroke-width: 5;
