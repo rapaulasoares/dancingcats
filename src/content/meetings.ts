@@ -31,8 +31,8 @@ export const meetings: Meeting[] = [
     partnerSays: 'Ah, the plot thickens! Now that we have more to go on, let us test our ideas.',
     availableWhen: { anyOf: [{ evidenceCount: BALANCE.meeting2Evidence }, { hasEvidence: ['SCI-09'] }] },
     prompts: [
-      { id: 'm2-contagious', text: 'Which evidence makes a contagious disease less likely?', reply: "Hmm, I see your reasoning. Check that the evidence you chose really points that way." },
-      { id: 'm2-common', text: 'What might the affected cats and the affected families have in common?', reply: "Sharp thinking! Things that two groups share are often where the answer hides." },
+      { id: 'm2-common', text: 'What might the affected cats and the affected families have in common?', reply: "Interesting! Now ask yourself: where does that come from, and who else is exposed to it?" },
+      { id: 'm2-contagious', text: 'Which evidence makes a contagious disease less likely?', reply: "Good thinking. Ask yourself: if it spread from person to person, who else could have caught it?" },
       { id: 'm2-trust', text: 'Which source would you trust most? Why?', reply: "A fair choice. Remember that who tells you something matters as much as what they say." },
       { id: 'm2-test', text: 'What additional evidence would help test your hypothesis?', reply: "Now you are thinking like a scientist. A good test could prove an idea wrong, too." },
     ],
