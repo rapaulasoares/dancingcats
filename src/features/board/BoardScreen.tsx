@@ -217,14 +217,18 @@ export function BoardScreen({ readOnly = false }: { readOnly?: boolean }) {
     const y = (size.h / 2 - camera.y) / camera.scale - NOTE_SIZE[kind].height / 2;
     setConnecting(false);
     setConnectFrom(null);
-    setEditingNote(addNote(x, y, kind));
+    // The new note lands on the board empty, so it can be moved and tied to evidence before anything is written.
+    // Tap it to write.
+    setEditingNote(null);
+    addNote(x, y, kind);
   }
 
   function doneEditing(id: string) {
     setEditingNote((current) => (current === id ? null : current));
-    // An empty note is thrown away instead of littering the board.
-    const note = useGame.getState().board.notes.find((n) => n.id === id);
-    if (note && !note.text.trim()) deleteNote(id);
+    // A note emptied after writing is thrown away instead of littering the board, unless strings are tied to it.
+    const { notes, links } = useGame.getState().board;
+    const note = notes.find((n) => n.id === id);
+    if (note && !note.text.trim() && !links.some((l) => l.from === id || l.to === id)) deleteNote(id);
   }
 
   const drag = (id: string, x: number, y: number) => {
