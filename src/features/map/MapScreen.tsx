@@ -439,7 +439,7 @@ export function MapScreen() {
           <span aria-hidden="true">🧵</span> Connect them on your Evidence Board
         </li>
         <li className={styles.stepGoal}>
-          <span aria-hidden="true">🏆</span> Solve it fast!
+          <span aria-hidden="true">🏆</span> Solve the mystery!
         </li>
       </ol>
 

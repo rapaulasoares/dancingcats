@@ -92,9 +92,9 @@ export function TopBar() {
             </span>
           ) : (
             <span className={styles.goal}>
-              Solve it as
+              Be sure.
               <br />
-              fast as you can!
+              Be quick.
             </span>
           )}
         <button
