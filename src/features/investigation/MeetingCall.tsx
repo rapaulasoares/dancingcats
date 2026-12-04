@@ -33,10 +33,10 @@ export function MeetingCall() {
 
   if (over) {
     return (
-      <Notice title="Time is up!">
+      <Notice title="Meeting time is up!">
         <p className={styles.text}>
-          The meeting is over and the investigation clock is running again. What you wrote is saved. You can still
-          talk to Whatson at any moment, but now the clock keeps counting.
+          Your investigation is not over: keep going! The clock is running again and what you wrote is saved. You can
+          still talk to Whatson at any moment, but now the clock keeps counting.
         </p>
         <button className="btn" autoFocus onClick={closeMeetingOver}>
           Back to the investigation

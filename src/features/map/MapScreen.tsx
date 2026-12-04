@@ -424,6 +424,22 @@ export function MapScreen() {
         )}
       </div>
 
+      {/* What an investigator does here, always in sight under the map. */}
+      <ol className={styles.steps} aria-label="How to investigate">
+        <li>
+          <span aria-hidden="true">📍</span> Visit places
+        </li>
+        <li>
+          <span aria-hidden="true">💬</span> Talk to people
+        </li>
+        <li>
+          <span aria-hidden="true">🔎</span> Collect clues
+        </li>
+        <li>
+          <span aria-hidden="true">🧵</span> Connect them on your Evidence Board
+        </li>
+      </ol>
+
       <div className={styles.bar}>
         {nearPlace ? (
           <button className="btn" onClick={() => enter(nearPlace.id)}>

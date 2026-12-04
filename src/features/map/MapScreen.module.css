@@ -12,7 +12,7 @@
 /* The map keeps its shape and fits whatever space is left under the top bar. */
 .map {
   position: relative;
-  width: min(100%, calc((100vh - 12rem) * 1.69));
+  width: min(100%, calc((100vh - 15rem) * 1.69));
   border: 10px solid var(--paper);
   box-shadow: var(--shadow-paper);
   background: var(--paper);
@@ -145,6 +145,50 @@
   text-align: center;
   font-size: 1rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* The four things to do, as a trail of paper tags. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+}
+
+.steps li > span {
+  margin-right: 0.35rem;
+}
+
+.steps li {
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-story);
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-paper);
+}
+
+.steps li + li {
+  position: relative;
+  margin-left: 1.5rem;
+}
+
+.steps li + li::before {
+  content: '→';
+  position: absolute;
+  left: -1.15rem;
+  color: var(--boat-yellow);
 }
 
 .bar {
