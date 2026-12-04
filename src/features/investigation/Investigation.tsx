@@ -4,6 +4,8 @@ import { InterviewScreen } from '../interview/InterviewScreen';
 import { LocationScene } from '../location/LocationScene';
 import { MapScreen } from '../map/MapScreen';
 import { MeetingScreen } from '../meeting/MeetingScreen';
+import { Discovery } from './Discovery';
+import { MeetingCall } from './MeetingCall';
 import { ReadyGate } from './ReadyGate';
 import styles from './Investigation.module.css';
 import { TopBar } from './TopBar';
@@ -31,6 +33,8 @@ export function Investigation() {
   return (
     <div className={styles.layout}>
       <TopBar />
+      <Discovery />
+      <MeetingCall />
       <div
         key={view.screen === 'location' ? view.locationId : view.screen}
         className="screen-enter screen-enter--fill"

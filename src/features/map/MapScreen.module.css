@@ -191,3 +191,49 @@
     animation: none;
   }
 }
+
+/* A place that is not open yet. */
+.placeLocked {
+  background: #cfc8b6;
+  color: var(--ink-soft);
+}
+
+/* A hidden place just found glows until it is visited. */
+.placeNew {
+  border-color: #b98a1d;
+  background: #fff2a8;
+  animation: found 1.4s ease-in-out infinite;
+}
+
+@keyframes found {
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(255, 220, 80, 0.55), 0 0 22px 10px rgba(255, 220, 80, 0.6);
+  }
+}
+
+/* The count of clues found at a place, on the corner of its name. */
+.place {
+  position: relative;
+}
+
+.clues {
+  position: absolute;
+  right: -0.9rem;
+  top: -0.75rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  background: var(--sea-deep);
+  color: var(--paper);
+  font-family: var(--font-typewriter);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placeNew {
+    animation: none;
+  }
+}

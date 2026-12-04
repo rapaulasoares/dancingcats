@@ -147,6 +147,8 @@ export interface Location {
   interviews: string[];
   hotspots: Hotspot[];
   availableWhen?: Condition;
+  /** A place with this text is shown on the map while it is not yet open, locked, and the text says how to open it. */
+  lockedHint?: string;
 }
 
 export interface Character {

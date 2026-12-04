@@ -119,12 +119,48 @@ describe('map and views', () => {
     game().finishOpening();
   });
 
-  it('shows eight places at first; the channel appears once it is discovered', () => {
+  it('shows seven places at first; the channel appears once it is discovered', () => {
     const ids = () => visibleLocations(game()).map((l) => l.id);
-    expect(ids()).toHaveLength(8);
+    expect(ids()).toHaveLength(7);
     expect(ids()).not.toContain('channel');
     game().collect(['HAR-07']);
     expect(ids()).toContain('channel');
+  });
+
+  it('the Science Center stays locked until the cat is brought to it', () => {
+    game().goTo({ screen: 'location', locationId: 'science' });
+    expect(game().view).toEqual({ screen: 'map' });
+    game().catchCat();
+    game().deliverCat();
+    game().goTo({ screen: 'location', locationId: 'science' });
+    expect(game().view).toEqual({ screen: 'location', locationId: 'science' });
+  });
+
+  it('the timed meeting pauses the investigation clock, and ends when its time runs out', () => {
+    game().collect(evidence.slice(0, 5).map((e) => e.id));
+    game().startFreeMeeting('meeting1');
+    expect(game().view).toEqual({ screen: 'meeting' });
+    game().addPlayTime(60_000);
+    expect(game().timing.playMs).toBe(0);
+    expect(game().freeMeeting?.msLeft).toBe(120_000);
+    game().addPlayTime(120_000);
+    expect(game().freeMeeting).toBeNull();
+    expect(game().meetingOver).toBe(true);
+    game().closeMeetingOver();
+    game().addPlayTime(1_000);
+    expect(game().timing.playMs).toBe(1_000);
+    // It is offered only once.
+    game().startFreeMeeting('meeting1');
+    expect(game().freeMeeting).toBeNull();
+  });
+
+  it('leaving the meeting ends its free time, but the Evidence Board is part of it', () => {
+    game().collect(evidence.slice(0, 5).map((e) => e.id));
+    game().startFreeMeeting('meeting1');
+    game().goTo({ screen: 'board' });
+    expect(game().freeMeeting).not.toBeNull();
+    game().goTo({ screen: 'map' });
+    expect(game().freeMeeting).toBeNull();
   });
 
   it('opening a place records the visit; a hidden place cannot be opened', () => {

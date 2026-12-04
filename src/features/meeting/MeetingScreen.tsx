@@ -16,7 +16,8 @@ import styles from './MeetingScreen.module.css';
 export function MeetingScreen() {
   const save = useGame();
   const { goTo, saveMeetingAnswer } = save;
-  const [openId, setOpenId] = useState<string | null>(null);
+  // A timed meeting opens straight on its talk.
+  const [openId, setOpenId] = useState<string | null>(save.freeMeeting?.id ?? null);
   const progress = progressOf(save);
   const open = meetings.find((m) => m.id === openId);
 

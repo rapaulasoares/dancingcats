@@ -126,6 +126,8 @@ export const locations: Location[] = [
   {
     id: 'science',
     name: 'Regional Science Center',
+    availableWhen: { catDelivered: true },
+    lockedHint: 'Professor Roberto is waiting for the dancing cat. Catch it and bring it here.',
     image: 'science-center.webp',
     video: 'science-center-video.mp4',
     imageAlt: 'A modest laboratory office with a microscope, sample jars, a wall poster and a desk covered in papers.',

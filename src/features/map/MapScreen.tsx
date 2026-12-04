@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { locationById } from '../../content/locations';
+import { evidenceById } from '../../content/evidence';
+import { locationById, locations } from '../../content/locations';
 import type { LocationId } from '../../content/types';
 import { useGame, visibleLocations } from '../../state/store';
 import { LivingBackdrop } from './LivingBackdrop';
@@ -17,6 +18,7 @@ import {
   randomWalkableNear,
   type Pt,
 } from './walkways';
+import { HIDDEN_PLACE } from '../investigation/Discovery';
 import { Trophies } from './Trophies';
 import styles from './MapScreen.module.css';
 
@@ -24,6 +26,9 @@ import styles from './MapScreen.module.css';
 const PLAYER_SPEED = 150;
 const CAT_WANDER_SPEED = 45;
 const CAT_FLEE_SPEED = 120;
+/** The sick cat tires: after this many seconds of running it slows down, to half speed at the most, so it can always be caught. */
+const CAT_FRESH_S = 12;
+const CAT_TIRING_S = 20;
 /** The cat runs when the investigator comes this close. */
 const CAT_SCARE = 110;
 /** Close enough to pick the cat up. */
@@ -38,6 +43,8 @@ type CatMode = 'wander' | 'flee' | 'dance' | 'carried';
 const world = {
   player: [...START] as Pt,
   cat: { pos: [...CAT_START] as Pt, mode: 'wander' as CatMode, path: [] as Pt[], until: 0, nextDance: 0, rethink: 0 },
+  /** Seconds the cat has spent running away. */
+  catRan: 0,
   /** The player has been told that the cat is loose. */
   catAnnounced: false,
 };
@@ -189,7 +196,7 @@ export function MapScreen() {
             L.deliverCat();
             cat.mode = 'wander';
             setCarrying(false);
-            say('Professor Roberto takes the cat into the laboratory. The results are in your messages.');
+            say('Professor Roberto takes the cat into the laboratory. The Science Center is now open, and the results are in your messages.');
           }
         } else {
           const d = dist(world.player, cat.pos);
@@ -230,7 +237,9 @@ export function MapScreen() {
                   cat.until = now + 1500;
                 }
               }
-              [cat.pos, cat.path] = follow(cat.pos, cat.path, CAT_FLEE_SPEED, dt);
+              world.catRan += dt;
+              const tired = Math.max(0.5, 1 - Math.max(0, world.catRan - CAT_FRESH_S) / (CAT_TIRING_S * 2));
+              [cat.pos, cat.path] = follow(cat.pos, cat.path, CAT_FLEE_SPEED * tired, dt);
             }
           } else {
             cat.mode = 'wander';
@@ -340,6 +349,8 @@ export function MapScreen() {
   }
 
   const nearPlace = near ? locationById[near] : null;
+  const lockedPlaces = locations.filter((l) => l.lockedHint && !places.includes(l));
+  const cluesAt = (id: LocationId) => save.evidence.filter((e) => evidenceById[e]?.locationId === id).length;
 
   return (
     <section className={styles.screen} aria-label="Map of Vila do Sol">
@@ -349,20 +360,48 @@ export function MapScreen() {
         <ul className={styles.places}>
           {places.map((place) => {
             const seen = visitedLocations.includes(place.id);
+            const clues = cluesAt(place.id);
+            const isNew = place.id === HIDDEN_PLACE && !seen;
             return (
               <li key={place.id} className={styles.placeSpot} style={pct(ENTRIES[place.id])}>
                 <button
-                  className={`${styles.place} ${seen ? styles.placeVisited : ''} ${near === place.id ? styles.placeHere : ''}`}
+                  className={`${styles.place} ${seen ? styles.placeVisited : ''} ${isNew ? styles.placeNew : ''} ${near === place.id ? styles.placeHere : ''}`}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => walkTo(ENTRIES[place.id], place.id)}
                 >
                   {seen && <span aria-hidden="true">✓ </span>}
+                  {isNew && <span aria-hidden="true">★ </span>}
                   {place.name}
-                  <span className={styles.srOnly}>{seen ? ' (visited)' : ' (not visited yet)'}. Walk there.</span>
+                  <span className={styles.srOnly}>
+                    {seen ? ' (visited)' : ' (not visited yet)'}
+                    {clues ? `, ${clues} ${clues === 1 ? 'clue' : 'clues'} found` : ''}. Walk there.
+                  </span>
+                  {/* How many clues were found here. The total is never shown: the point is to think, not to fill a bar. */}
+                  {clues > 0 && (
+                    <span className={styles.clues} aria-hidden="true">
+                      🔎{clues}
+                    </span>
+                  )}
                 </button>
               </li>
             );
           })}
+          {lockedPlaces.map((place) => (
+            <li key={place.id} className={styles.placeSpot} style={pct(ENTRIES[place.id])}>
+              <button
+                className={`${styles.place} ${styles.placeLocked}`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => {
+                  walkTo(ENTRIES[place.id], null);
+                  if (!carrying) say(place.lockedHint ?? '');
+                }}
+              >
+                <span aria-hidden="true">🔒 </span>
+                {place.name}
+                <span className={styles.srOnly}> (locked). {place.lockedHint}</span>
+              </button>
+            </li>
+          ))}
         </ul>
 
         <div ref={playerEl} className={styles.player} data-dir="s" style={pct(world.player)}>

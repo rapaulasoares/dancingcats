@@ -18,6 +18,8 @@ export const BALANCE = {
     /** Professor Roberto's second conversation, after the lab results (out of 4). */
     roberto2: 2,
   },
+  /** Length of the meeting with Whatson that is offered when a talk opens. The investigation clock is paused. */
+  meetingMs: 180_000,
   /** Evidence needed before the first Team Meeting can be called. */
   meeting1Evidence: 5,
   /** Evidence needed for the second Team Meeting (it also opens when the lab results arrive). */

@@ -1,3 +1,4 @@
+import { BALANCE } from '../content/balance';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { meets, type Progress } from '../content/conditions';
@@ -82,6 +83,10 @@ export interface SaveGame {
   catCaught: boolean;
   /** The dancing cat has been brought to the Regional Science Center. */
   catDelivered: boolean;
+  /** Discoveries already celebrated on screen. */
+  announced: string[];
+  /** Talks whose timed meeting with Whatson has been started or skipped. */
+  heldMeetings: string[];
   /** How many pieces of evidence the player had seen on the Evidence Board at their last visit. */
   boardSeen: number;
   board: {
@@ -124,6 +129,8 @@ export function freshSave(): SaveGame {
     eventsUnread: [],
     catCaught: false,
     catDelivered: false,
+    announced: [],
+    heldMeetings: [],
     boardSeen: 0,
     board: { items: {}, notes: [], links: [], topZ: 0 },
     meetings: {},
@@ -153,9 +160,17 @@ interface Session {
   storageOk: boolean;
   /** True when a save existed but could not be read. */
   restoreFailed: boolean;
+  /** The timed meeting with Whatson now running, with the investigation clock paused. Not saved. */
+  freeMeeting: { id: string; msLeft: number } | null;
+  /** The timed meeting has just run out and the player has not closed the notice yet. */
+  meetingOver: boolean;
 }
 
 interface Actions {
+  markAnnounced: (id: string) => void;
+  startFreeMeeting: (meetingId: string) => void;
+  skipFreeMeeting: (meetingId: string) => void;
+  closeMeetingOver: () => void;
   startNewGame: (teamName: string) => void;
   resume: () => void;
   /** Opens a screen of the investigation. Opening a location also records the visit. */
@@ -264,6 +279,28 @@ export const useGame = create<GameState>()(
       view: { screen: 'map' },
       storageOk: storageAvailable(),
       restoreFailed: false,
+      freeMeeting: null,
+      meetingOver: false,
+
+      markAnnounced: (id) =>
+        set((s) => (s.announced.includes(id) ? {} : { announced: [...s.announced, id] })),
+
+      startFreeMeeting: (meetingId) => {
+        const s = get();
+        if (s.phase !== 'investigation' || s.heldMeetings.includes(meetingId)) return;
+        if (!availableMeetings(s).some((m) => m.id === meetingId)) return;
+        set({
+          heldMeetings: [...s.heldMeetings, meetingId],
+          freeMeeting: { id: meetingId, msLeft: BALANCE.meetingMs },
+          meetingOver: false,
+          view: { screen: 'meeting' },
+        });
+      },
+
+      skipFreeMeeting: (meetingId) =>
+        set((s) => (s.heldMeetings.includes(meetingId) ? {} : { heldMeetings: [...s.heldMeetings, meetingId] })),
+
+      closeMeetingOver: () => set({ meetingOver: false, view: { screen: 'map' } }),
 
       goTo: (view) => {
         if (get().phase !== 'investigation') return;
@@ -276,7 +313,9 @@ export const useGame = create<GameState>()(
           const interview = interviewById[view.interviewId];
           if (!interview || !meets(interview.availableWhen, progressOf(get()))) return;
         }
-        set({ view });
+        // Leaving the table ends the timed meeting. The Evidence Board is part of the talk.
+        const stays = view.screen === 'meeting' || view.screen === 'board';
+        set(stays ? { view } : { view, freeMeeting: null });
       },
 
       startNewGame: (teamName) => {
@@ -289,10 +328,12 @@ export const useGame = create<GameState>()(
           sessionActive: true,
           view: { screen: 'map' },
           restoreFailed: false,
+          freeMeeting: null,
+          meetingOver: false,
         });
       },
 
-      resume: () => set({ sessionActive: true, view: { screen: 'map' } }),
+      resume: () => set({ sessionActive: true, view: { screen: 'map' }, freeMeeting: null, meetingOver: false }),
 
       setOpeningPage: (page) => set({ openingPage: Math.max(0, page) }),
 
@@ -525,17 +566,31 @@ export const useGame = create<GameState>()(
           if (!s.sessionActive || s.phase === 'start' || ms <= 0) return {};
           // The meeting stops the clock at its last answer, while the ending is still on screen.
           const counts = s.phase === 'investigation' || (s.phase === 'report' && s.final.index < finalReport.length);
+          // During the timed meeting with Whatson the investigation clock stands still and the meeting counts down.
+          const meeting = s.phase === 'investigation' ? s.freeMeeting : null;
+          const left = meeting ? meeting.msLeft - ms : 0;
           return {
+            ...(meeting
+              ? { freeMeeting: left > 0 ? { ...meeting, msLeft: left } : null, meetingOver: left <= 0 }
+              : {}),
             timing: {
               ...s.timing,
-              playMs: s.timing.playMs + (counts ? ms : 0),
+              playMs: s.timing.playMs + (counts && !meeting ? ms : 0),
               // Every phase is timed for the teacher, including the opening and the reveal.
               phaseMs: { ...s.timing.phaseMs, [s.phase]: (s.timing.phaseMs[s.phase] ?? 0) + ms },
             },
           };
         }),
 
-      resetDevice: () => set({ ...freshSave(), sessionActive: false, view: { screen: 'map' }, restoreFailed: false }),
+      resetDevice: () =>
+        set({
+          ...freshSave(),
+          sessionActive: false,
+          view: { screen: 'map' },
+          restoreFailed: false,
+          freeMeeting: null,
+          meetingOver: false,
+        }),
 
       visitAfterGame: (phase) =>
         set((s) => {
@@ -609,6 +664,11 @@ export function visibleLocations(s: SaveGame) {
 export function availableMeetings(s: SaveGame) {
   const p = progressOf(s);
   return meetings.filter((m) => meets(m.availableWhen, p));
+}
+
+/** The talk whose timed meeting is waiting to be offered, if any. */
+export function waitingMeeting(s: SaveGame) {
+  return availableMeetings(s).find((m) => !s.heldMeetings.includes(m.id));
 }
 
 export function questionsLeft(s: SaveGame, interviewId: string): number {

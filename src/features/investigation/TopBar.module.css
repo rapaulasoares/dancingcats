@@ -137,3 +137,15 @@
     transform: translateY(3px);
   }
 }
+
+/* The time left in the timed meeting with Whatson. */
+.meeting {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--boat-yellow);
+  color: var(--ink);
+  font-family: var(--font-typewriter);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

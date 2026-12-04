@@ -2,18 +2,35 @@
 .clockDark {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius);
+  gap: 0.45rem;
+  padding: 0.1rem 0.8rem 0.1rem 0.45rem;
+  border-radius: 999px;
   font-family: var(--font-typewriter);
-  font-size: 1rem;
+  font-size: 1.35rem;
+  font-weight: 700;
   /* Digits keep their width, so the clock does not wobble as it counts. */
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .clock {
-  border: 1px solid rgba(246, 239, 223, 0.45);
+  border: 2px solid #c99a2e;
+  background: rgba(20, 30, 30, 0.45);
   color: var(--paper);
+  box-shadow: 0 0 10px rgba(226, 184, 74, 0.35);
+}
+
+.watch {
+  flex: none;
+  width: 2.1rem;
+  height: 2.5rem;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+}
+
+.paused {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--boat-yellow);
 }
 
 .clockDark {

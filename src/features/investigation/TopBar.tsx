@@ -1,7 +1,7 @@
 import { interviewById } from '../../content/interviews';
 import { availableMeetings, canSolve, useGame } from '../../state/store';
 import { Magnifier } from '../../ui/icons';
-import { PlayClock } from '../clock/PlayClock';
+import { formatPlayTime, PlayClock } from '../clock/PlayClock';
 import { StoryButton } from '../opening/StoryButton';
 import { Messages } from './Messages';
 import styles from './TopBar.module.css';
@@ -35,7 +35,12 @@ export function TopBar() {
           </button>
         )}
         <span className={styles.team}>{teamName}</span>
-        <PlayClock />
+        <PlayClock paused={!!save.freeMeeting} />
+        {save.freeMeeting && (
+          <span className={styles.meeting} role="timer" aria-label="Time left in the meeting with Whatson">
+            Meeting {formatPlayTime(save.freeMeeting.msLeft + 999)}
+          </span>
+        )}
         <StoryButton />
       </div>
 
