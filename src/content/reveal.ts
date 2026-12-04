@@ -59,9 +59,9 @@ export const revealPages: RevealPage[] = [
       alt: "A Japanese fishing family sharing a meal of grilled fish at a low table, with the bay and the distant factory visible through the open sliding door.",
     },
     paragraphs: [
-      "The cause was **mercury**. The factory's process produced **methylmercury**, a very toxic form of mercury, which left in its wastewater and flowed into the bay.",
-      "Tiny organisms took it in, small fish ate them, and larger fish ate those. At each step more built up: **bioaccumulation** in one animal, **biomagnification** up the food chain. The people and cats who ate the most local seafood received the largest doses.",
-      "Some babies were born with the disease without ever eating fish. It passed from their mothers before birth, like baby Bia.",
+      "The cause was **mercury**. The factory produced **methylmercury**, a very toxic form of it, which flowed into the bay in its wastewater.",
+      "Tiny organisms took it in, small fish ate them, bigger fish ate those: **bioaccumulation** in one animal, **biomagnification** up the food chain. Those who ate the most local seafood, people and cats, got the largest doses.",
+      "Some babies, like baby Bia, were born with it: it passed from their mothers before birth.",
     ],
   },
   {
@@ -72,9 +72,9 @@ export const revealPages: RevealPage[] = [
       alt: "A Japanese newspaper from the 1950s and 60s lying on a desk beside a cup of tea, its front page showing only a blurred photograph of a bay and illegible columns of text.",
     },
     paragraphs: [
-      "In 1959, university researchers said organic mercury was the likely cause. That year, a company doctor fed the factory's wastewater to cats, and a cat developed the disease. The company told him to stop, and the result was kept secret.",
-      "The factory went on making the chemical until 1968, when the Japanese government officially named its methylmercury as the cause. More than two thousand people were certified as patients, and tens of thousands more were later made eligible for payments or care.",
-      "In 2013, countries signed the **Minamata Convention** to protect people and the environment from mercury. It came into force in 2017.",
+      "In 1959, university researchers named organic mercury as the likely cause. That year a company doctor fed the factory's wastewater to cats, and one fell ill. The company told him to stop, and the result was kept secret.",
+      "The factory kept making the chemical until 1968, when Japan officially named its methylmercury as the cause. Over two thousand people were certified as patients; tens of thousands more later became eligible for payments or care.",
+      "In 2013, countries signed the **Minamata Convention** on mercury. It came into force in 2017.",
     ],
   },
   {
@@ -85,10 +85,10 @@ export const revealPages: RevealPage[] = [
       alt: "An Indigenous family on the bank of a wide Amazon river at sunset, with a canoe, a basket of freshly caught fish, and the rainforest behind them.",
     },
     paragraphs: [
-      "Factory wastewater in Brazil can carry toxic substances, such as heavy metals. Brazilian laws require companies to treat and monitor it, to avoid contaminating rivers and seas.",
-      "In the Amazon, illegal gold mining, called **garimpo**, uses mercury to separate gold from river mud. It ends up in the water, builds up in fish and reaches the people who eat them.",
-      "In 2019, researchers from Fiocruz studied three villages of the **Munduruku** people on the Tapajós River. They found mercury in every fish species tested, and about six in ten people had more mercury than is considered safe.",
-      "The source is different, the path is the same: water, fish, people. The problem is not solved.",
+      "Factory wastewater can carry heavy metals, so Brazilian law requires companies to treat and monitor it.",
+      "In the Amazon, illegal gold mining (**garimpo**) uses mercury to separate gold from river mud. It ends up in the water, builds up in fish and reaches those who eat them.",
+      "In 2019, Fiocruz researchers studied three **Munduruku** villages on the Tapajós River: every fish species tested had mercury, and about six in ten people had more than is considered safe.",
+      "Different source, same path: water, fish, people. The problem is not solved.",
     ],
   },
 ];

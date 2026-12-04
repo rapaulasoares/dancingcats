@@ -2,9 +2,8 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  /* Leaves room for the dev bar in development; harmless otherwise. */
-  padding: 1.25rem 1rem 2.75rem;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
   background: radial-gradient(ellipse at 50% 20%, #1c3b3a, #0d1f1f 70%);
   color: var(--paper);
 }
@@ -23,26 +22,29 @@
   width: min(100%, 64rem);
 }
 
-/* Picture pages: a landscape picture on top, kept short so the text below fits without scrolling.
-   The text may be wider than the picture. */
+/* Picture pages: the picture is as large as the window allows, and the story sits in a box along its foot. */
 .split {
   flex: 1;
   min-height: 0;
-  width: min(100%, 66rem);
+  width: min(100%, 90rem);
   margin: 0 auto;
-  padding: 0.25rem 0.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(0.5rem, 1.6vh, 1rem);
-  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.split > * {
+  grid-area: 1 / 1;
+}
+
+.figure,
+.split .copy {
+  width: min(100cqw, calc(100cqh * 16 / 9));
 }
 
 .figure {
-  flex: none;
-  height: clamp(7rem, 25vh, 22rem);
   aspect-ratio: 16 / 9;
-  max-width: 100%;
+  box-sizing: border-box;
   border: 6px solid var(--paper);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   overflow: hidden;
@@ -54,14 +56,28 @@
 }
 
 .copy {
-  width: 100%;
   min-width: 0;
 }
 
+/* The box covers only the foot of the picture and fades into it. */
+.split .copy {
+  align-self: end;
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow-y: auto;
+  /* Centres the box on the picture, which is itself centred in the space. */
+  margin-bottom: calc((100cqh - min(100cqh, 100cqw * 9 / 16)) / 2);
+  padding: 0.7rem 1.4rem 0.6rem;
+  border: 6px solid var(--paper);
+  border-top: 3px solid var(--boat-yellow);
+  background: rgba(9, 24, 24, 0.82);
+  backdrop-filter: blur(3px);
+}
+
 .kicker {
-  margin: 0 0 0.3rem;
+  margin: 0 0 0.15rem;
   font-family: var(--font-typewriter);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--boat-yellow);
@@ -70,8 +86,8 @@
 .title,
 .titleFirst {
   /* Sized by the window height as well as its width, so a page fits on small laptops. */
-  font-size: clamp(1.5rem, min(4.2vw, 5vh), 2.5rem);
-  margin-bottom: 0.7rem;
+  font-size: clamp(1.25rem, min(3vw, 3.8vh), 2.1rem);
+  margin: 0 0 0.35rem;
   outline: none;
 }
 
@@ -80,9 +96,9 @@
 }
 
 .text {
-  font-size: clamp(0.95rem, min(2.1vw, 2.5vh), 1.3rem);
-  line-height: 1.5;
-  margin-bottom: 0.7em;
+  font-size: clamp(0.85rem, min(1.35vw, 2.05vh), 1.15rem);
+  line-height: 1.38;
+  margin: 0 0 0.35em;
 }
 
 .text strong {
