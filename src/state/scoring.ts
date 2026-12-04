@@ -113,6 +113,7 @@ export function buildProfile(save: SaveGame): Profile {
     b: 'Some people who never go near the sea became sick. Look at what they have in common with the fishing families.',
     c: 'Look at where the patients live, and at the health of the people who work in the factory all day.',
     e: 'Rats and illness are both in town. Look at what the sick people and the sick animals have in common.',
+    f: 'The clinic staff are close to sick patients every day. Check their health, then look at what the sick people have in common.',
   };
   // One comment about the report answers, then one about the marks on the board.
   if (right('R1') && right('R2')) {
@@ -122,7 +123,6 @@ export function buildProfile(save: SaveGame): Profile {
   } else if (!right('R2') && chosen('R2')) {
     eaFeedback.push(r2Hints[chosen('R2')!] ?? '');
   }
-  // r2Hints: a tap water, b skin, c chimney air.
   if (marks.judged === 0) {
     eaFeedback.push(
       'You did not mark any evidence on your board as Important or Not relevant. Sorting evidence is part of investigating.',

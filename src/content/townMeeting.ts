@@ -98,7 +98,7 @@ export const townMeeting: MeetingStep[] = [
     speaker: 'Maria',
     kind: 'pick',
     heading: 'How does it reach us?',
-    prompt: 'My family is sick. How is this poison reaching us?',
+    prompt: 'My family is sick. How is this reaching us?',
     hint: 'Tap one card.',
     whatson: {
       "right": "Yes! Heavy metal builds up in fish and shellfish, and then in the people who eat them often. The cats were eating fish scraps too.",
@@ -107,7 +107,8 @@ export const townMeeting: MeetingStep[] = [
         "a": "Check where the town's water comes from, and who drinks it.",
         "b": "Some people who never go near the sea became sick. Look at what they have in common with the fishing families.",
         "c": "Look at where the patients live, and at the health of the people who work in the factory all day.",
-        "e": "Rats and illness are both in town. Look at what the sick people and the sick animals have in common."
+        "e": "Rats and illness are both in town. Look at what the sick people and the sick animals have in common.",
+        "f": "The clinic staff are close to sick patients every day. Check their health, then look at what the sick people have in common."
       }
     },
     options: [
@@ -116,6 +117,7 @@ export const townMeeting: MeetingStep[] = [
       { id: 'c', label: 'The air from the chimney', image: 'card-chimney-air.webp' },
       { id: 'd', label: 'The fish on our plates', image: 'card-fish-plate.webp' },
       { id: 'e', label: "The rats' urine", image: 'card-rat-urine.webp' },
+      { id: 'f', label: 'Close contact with sick people', image: 'card-contact.webp' },
     ],
     correct: 'd',
     dimension: 'evidenceAnalysis',

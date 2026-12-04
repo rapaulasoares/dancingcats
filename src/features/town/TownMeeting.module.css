@@ -156,7 +156,8 @@
 /* ── Cards to tap ── */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  /* Narrow enough for six picture cards to share one line. */
+  grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr));
   gap: 0.9rem;
   margin: 0;
   padding: 0;
@@ -501,7 +502,8 @@
   font-size: 1.4rem;
 }
 
-.tray {
+/* The two papers of the balance only: the cards to be ordered need the full width to stay on one line. */
+.tray[role='radiogroup'] {
   width: min(100%, 26rem);
 }
 
@@ -631,8 +633,52 @@
   min-width: 0;
 }
 
+/* Whatson's speech balloon: his round picture on the left, then what he says. The point comes out below the picture. */
+.balloon {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  max-width: 46rem;
+  margin: 0.55rem 0 0.45rem;
+  padding: 0.7rem 1.1rem 0.75rem 0.75rem;
+  border: 3px solid var(--sea);
+  border-radius: 1.4rem;
+  background: #fffdf6;
+  color: var(--ink);
+  box-shadow: var(--shadow-paper);
+}
+
+.balloon::before,
+.balloon::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 1.6rem;
+  border-style: solid;
+  border-color: var(--sea) transparent transparent;
+  border-width: 0.8rem 0.8rem 0 0;
+}
+
+.balloon::after {
+  left: calc(1.6rem + 3px);
+  margin-top: -6px;
+  border-color: #fffdf6 transparent transparent;
+}
+
+.balloonPortrait {
+  flex: none;
+  width: 3.6rem;
+  border: 3px solid var(--sea);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--paper);
+}
+
 .whatsonSays {
-  margin: 0.3rem 0 0;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   font-family: var(--font-story);
   font-size: 1.05rem;
   line-height: 1.4;

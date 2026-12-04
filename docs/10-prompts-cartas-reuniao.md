@@ -65,6 +65,11 @@ A plate of grilled fish with rice, beans and lime on a simple wooden table, stea
 A wooden kitchen counter with a few small wet puddles and tiny pawprints, a single rat sitting at the edge of a bag of rice looking at the viewer, a faint damp stain spreading on the sack. Centred, simple soft background. Unpleasant but not gory. Square 1:1.
 ```
 
+### `card-contact.webp`
+```
+A person resting in a hammock on a simple porch while a family member sits close beside them, both calmly breathing, with a few soft pale swirls of breath drifting in the air between their faces. Caring and ordinary, nothing scary. Centred, simple soft background. Square 1:1.
+```
+
 ## Rodada 3: "De onde vem?" (nenhuma imagem nova)
 
 Os pinos ficam no mesmo mapa por onde o jogador anda (`map-vila-do-sol.webp`): o canal norte, o mercado de peixe, a comunidade de pescadores, a oficina de barcos (praia ao sul) e a baía aberta. Não é preciso gerar o mapa da baía.

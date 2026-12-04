@@ -155,21 +155,24 @@ export function TownMeeting() {
                   : '👏 The crowd applauds!'
                 : '😟 A worried murmur runs through the square…'}
             </p>
-            <p className={styles.whatsonSays}>
-              <strong>Whatson:</strong>{' '}
-              {/* Like a chat: "typing" dots first, then the comment appears letter by letter over an invisible copy. */}
-              <span className={styles.chatLine}>
-                <span className={styles.ghost} aria-hidden="true">
-                  {reaction.comment}
+            {/* Whatson answers like a chat bot: his picture and his words inside one speech balloon. */}
+            <div className={styles.balloon}>
+              <GameImage file={partner.portrait} alt="Whatson Urmind, your thinking partner" ratio="1 / 1" className={styles.balloonPortrait} />
+              <p className={styles.whatsonSays}>
+                <strong>Whatson</strong>
+                {/* "Typing" dots first, then the comment appears letter by letter over an invisible copy. */}
+                <span className={styles.chatLine}>
+                  <span className={styles.ghost} aria-hidden="true">
+                    {reaction.comment}
+                  </span>
+                  <span className={styles.chatTyped}>
+                    <Typewriter key={`${reaction.index}-${reaction.comment}`} text={reaction.comment} msPerChar={14} startDelay={900} />
+                  </span>
                 </span>
-                <span className={styles.chatTyped}>
-                  <Typewriter key={`${reaction.index}-${reaction.comment}`} text={reaction.comment} msPerChar={14} startDelay={900} />
-                </span>
-              </span>
-            </p>
+              </p>
+            </div>
           </div>
           <div className={styles.corner}>
-            <WhatsonCorner />
             <button className="btn" autoFocus onClick={() => setReaction(null)}>
               Continue
             </button>
