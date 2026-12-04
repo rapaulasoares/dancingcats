@@ -191,6 +191,10 @@
   color: var(--boat-yellow);
 }
 
+.steps .stepGoal {
+  background: var(--boat-yellow);
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;

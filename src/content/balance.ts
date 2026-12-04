@@ -30,7 +30,7 @@ export const BALANCE = {
    */
   bayResults: { evidenceCount: 12, locationsVisited: 5 },
   /**
-   * When "Solve the Mystery" becomes available. Zero means from the first
+   * When "I solved the mystery!" becomes available. Zero means from the first
    * moment: the player decides when they are ready, and may decide too early.
    */
   readyToSolve: { evidenceCount: 0, locationsVisited: 0 },

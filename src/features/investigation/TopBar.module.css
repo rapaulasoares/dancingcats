@@ -32,8 +32,37 @@
   white-space: nowrap;
 }
 
+.talkIcon {
+  display: inline-flex;
+  margin-right: 0.45em;
+  vertical-align: middle;
+  color: var(--sea-deep);
+}
+
+/* The clock, the aim and the button that stops the clock, framed as one thing. */
+.race {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.3rem;
+  border: 2px solid var(--boat-yellow);
+  border-radius: 999px;
+  background: rgba(10, 30, 30, 0.35);
+}
+
+.goal {
+  color: var(--boat-yellow);
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
 }

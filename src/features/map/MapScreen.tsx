@@ -438,6 +438,9 @@ export function MapScreen() {
         <li>
           <span aria-hidden="true">🧵</span> Connect them on your Evidence Board
         </li>
+        <li className={styles.stepGoal}>
+          <span aria-hidden="true">🏆</span> Solve it fast!
+        </li>
       </ol>
 
       <div className={styles.bar}>

@@ -1,6 +1,6 @@
 import { interviewById } from '../../content/interviews';
 import { availableMeetings, canSolve, useGame } from '../../state/store';
-import { Magnifier } from '../../ui/icons';
+import { Magnifier, SpeechBubble } from '../../ui/icons';
 import { formatPlayTime, PlayClock } from '../clock/PlayClock';
 import { StoryButton } from '../opening/StoryButton';
 import { Messages } from './Messages';
@@ -14,8 +14,11 @@ export function TopBar() {
   const meetingReady = availableMeetings(save).length > 0;
   const solveReady = canSolve(save);
   const onMap = view.screen === 'map';
+  const talked = Object.values(save.meetings).some((answers) => Object.values(answers).some((text) => text.trim()));
   // Something new waiting for the player on the Evidence Board: the button blinks until they look.
   const unseen = evidenceCount > save.boardSeen && view.screen !== 'board';
+  // Whatson calls out until the player has written something to him. Only one balloon is shown at a time.
+  const whatsonCalls = meetingReady && !talked && !unseen && view.screen !== 'meeting';
 
   return (
     <header className={styles.bar}>
@@ -35,12 +38,6 @@ export function TopBar() {
           </button>
         )}
         <span className={styles.team}>{teamName}</span>
-        <PlayClock paused={!!save.freeMeeting} />
-        {save.freeMeeting && (
-          <span className={styles.meeting} role="timer" aria-label="Time left in the meeting with Whatson">
-            Meeting {formatPlayTime(save.freeMeeting.msLeft + 999)}
-          </span>
-        )}
         <StoryButton />
       </div>
 
@@ -67,23 +64,48 @@ export function TopBar() {
           )}
         </div>
 
-        <button
-          className="btn btn--quiet"
-          disabled={!meetingReady}
-          title={meetingReady ? undefined : 'Collect more evidence before you talk to Whatson.'}
-          onClick={() => goTo({ screen: 'meeting' })}
-        >
-          Talk to Whatson
-        </button>
+        <div className={styles.boardSpot}>
+          <button
+            className="btn btn--quiet"
+            disabled={!meetingReady}
+            title={meetingReady ? undefined : 'Collect more evidence before you talk to Whatson.'}
+            onClick={() => goTo({ screen: 'meeting' })}
+          >
+            <span className={styles.talkIcon}>
+              <SpeechBubble />
+            </span>
+            Talk to Whatson
+          </button>
+          {whatsonCalls && (
+            <span className={styles.bubble} role="status">
+              What's on your mind?
+            </span>
+          )}
+        </div>
 
+        {/* The goal of the game, together: the running clock and the button that stops it. */}
+        <div className={styles.race}>
+          <PlayClock paused={!!save.freeMeeting} />
+          {save.freeMeeting ? (
+            <span className={styles.meeting} role="timer" aria-label="Time left in the meeting with Whatson">
+              Meeting {formatPlayTime(save.freeMeeting.msLeft + 999)}
+            </span>
+          ) : (
+            <span className={styles.goal}>
+              Solve it as
+              <br />
+              fast as you can!
+            </span>
+          )}
         <button
           className="btn"
           disabled={!solveReady}
           title={solveReady ? undefined : 'Available during the investigation.'}
           onClick={() => goTo({ screen: 'solve' })}
         >
-          Solve the Mystery
+          I solved the mystery!
         </button>
+        </div>
       </nav>
     </header>
   );

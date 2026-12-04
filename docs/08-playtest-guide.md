@@ -58,7 +58,7 @@ Todos os números de ritmo estão num único arquivo, `src/content/balance.ts`.
 | Se acontecer isto | Mexa nisto |
 |---|---|
 | Passa muito de 45 minutos | Reduzir para 3 as perguntas de João, Dona Rosa e Sr. Santos (`questions`). Depois, retirar as três evidências sem função (quadro de preços, pôster de futebol, tucano de brinquedo). |
-| Muitos times abrem o relatório cedo demais e se frustram | Hoje o botão "Solve the Mystery" fica liberado desde o início, por decisão da autora: decidir a hora faz parte do jogo. Se virar problema, exigir um mínimo em `readyToSolve` (por exemplo 12 evidências e 6 locais). |
+| Muitos times abrem o relatório cedo demais e se frustram | Hoje o botão "I solved the mystery!" fica liberado desde o início, por decisão da autora: decidir a hora faz parte do jogo. Se virar problema, exigir um mínimo em `readyToSolve` (por exemplo 12 evidências e 6 locais). |
 | Os resultados do laboratório chegam cedo demais e entregam o caso | A análise de tecidos chega quando a equipe leva o gato dançante ao Regional Science Center. A de lama e água chega depois, com o número de pistas e lugares de `bayResults` em `src/content/balance.ts`: aumentar esses números para atrasá-la. |
 | Quase ninguém acha os objetos das cenas | Reduzir `lookAroundMs` para 10 segundos. |
 | As dicas incomodam ou passam despercebidas | Alterar `maxTips`. |

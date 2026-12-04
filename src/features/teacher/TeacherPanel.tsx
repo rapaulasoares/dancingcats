@@ -91,7 +91,7 @@ export function TeacherPanel({ onClose }: { onClose: () => void }) {
             </li>
             <li>
               <strong>Play.</strong> Students explore the map, interview people, pin clues on the Evidence Board and can
-              talk things over with Whatson Urmind. They press <em>Solve the Mystery</em> whenever they feel ready, which
+              talk things over with Whatson Urmind. They press <em>I solved the mystery!</em> whenever they feel ready, which
               opens a short town meeting (about 8 to 10 minutes).
             </li>
             <li>
@@ -246,7 +246,7 @@ export function TeacherPanel({ onClose }: { onClose: () => void }) {
             Questions per character: {BALANCE.questions.maria} of 8 · Whatson talks at {BALANCE.meeting1Evidence}{' '}
             evidence · Tissue analysis when the team brings the dancing cat to the Science Center · Mud and
             water samples at {BALANCE.bayResults.evidenceCount} evidence and {BALANCE.bayResults.locationsVisited}{' '}
-            places · Solve the Mystery:{' '}
+            places · I solved the mystery!:{' '}
             {BALANCE.readyToSolve.evidenceCount === 0
               ? 'open from the start'
               : `at ${BALANCE.readyToSolve.evidenceCount} evidence and ${BALANCE.readyToSolve.locationsVisited} places`}

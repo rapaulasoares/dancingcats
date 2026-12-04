@@ -28,3 +28,21 @@ export function YarnSpool({ size = 30 }: { size?: number }) {
     </svg>
   );
 }
+
+/** A speech balloon with three dots: someone to talk to. */
+export function SpeechBubble({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path
+        d="M16 4C8.8 4 3 8.6 3 14.4c0 3.2 1.8 6.1 4.7 8L6 28.5l7.2-3.9c.9.2 1.8.2 2.8.2 7.2 0 13-4.6 13-10.4S23.2 4 16 4Z"
+        fill="rgba(255,255,255,0.7)"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="10.5" cy="14.5" r="1.9" fill="currentColor" />
+      <circle cx="16" cy="14.5" r="1.9" fill="currentColor" />
+      <circle cx="21.5" cy="14.5" r="1.9" fill="currentColor" />
+    </svg>
+  );
+}

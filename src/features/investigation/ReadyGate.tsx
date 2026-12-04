@@ -27,7 +27,7 @@ export function ReadyGate() {
           Begin the Final Investigation Report <strong>only when you believe you know what is happening in Vila do
           Sol</strong> and can explain it with your evidence.
         </p>
-        <p>If you are not sure yet, keep investigating. There is no hurry.</p>
+        <p>If you are not sure yet, keep investigating, but remember: the clock is still running.</p>
 
         <ul className={styles.rules}>
           <li>The questions appear only after you begin.</li>
