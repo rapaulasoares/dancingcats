@@ -105,6 +105,40 @@
   color: var(--boat-yellow);
 }
 
+/* A page of another kind (the parallel with today): the whole picture, smaller, and the text under it. */
+.stacked {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: min(100%, 58rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.5rem, 1.8vh, 1rem);
+}
+
+.stacked .figure {
+  flex: none;
+  width: min(100%, calc(48vh * 16 / 9));
+}
+
+.stacked .copy {
+  width: 100%;
+}
+
+.stacked .kicker,
+.stacked .title {
+  text-align: center;
+}
+
+/* The call to action fills the room with its own pin board. */
+.boardPage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));

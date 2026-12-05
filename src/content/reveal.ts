@@ -6,11 +6,19 @@
  * Every statement here is listed, with its source, in
  * docs/09-fontes-historicas.md. Change the two together.
  */
+export type ActionIcon = 'research' | 'share' | 'think' | 'decide';
+
 export interface RevealPage {
   kicker?: string;
   title: string;
   paragraphs: string[];
   image?: { file: string; alt: string };
+  /** A page of another kind: a smaller, whole picture on top and the text below it, instead of over its foot. */
+  textBelow?: boolean;
+  /** Things the player can do now. A page with these is drawn as a pin board, one case card for each. */
+  actions?: { icon: ActionIcon; verb: string; text: string }[];
+  /** A last line, set apart. */
+  closing?: string;
 }
 
 export const revealPages: RevealPage[] = [
@@ -79,6 +87,7 @@ export const revealPages: RevealPage[] = [
   },
   {
     kicker: "Closer to home",
+    textBelow: true,
     title: "And in Brazil, today?",
     image: {
       file: "reveal-amazon-today.webp",
@@ -90,5 +99,18 @@ export const revealPages: RevealPage[] = [
       "In 2019, Fiocruz researchers studied three **Munduruku** villages on the Tapajós River: every fish species tested had mercury, and about six in ten people had more than is considered safe.",
       "Different source, same path: water, fish, people. The problem is not solved.",
     ],
+  },
+  {
+    title: "Call to Action",
+    paragraphs: [
+      "Your investigation is just beginning. Behind every environmental disaster there are people: their health, their jobs, their families.",
+    ],
+    actions: [
+      { icon: "research", verb: "Research", text: "other environmental disasters and social cases" },
+      { icon: "share", verb: "Spread awareness", text: "by sharing what you learn" },
+      { icon: "think", verb: "Always think critically", text: "ask questions, check sources, look for evidence" },
+      { icon: "decide", verb: "Make decisions", text: "that consider people and the environment" },
+    ],
+    closing: "The next case may be in your own community.",
   },
 ];

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { revealPages } from '../../content/reveal';
 import { useGame } from '../../state/store';
 import { GameImage } from '../../ui/GameImage';
+import { CallToActionBoard } from './CallToActionBoard';
 import styles from './RevealSequence.module.css';
 
 /** Turns **bold** markers into <strong>. */
@@ -23,7 +24,12 @@ export function RevealSequence() {
 
   return (
     <main className={styles.screen}>
-      <article className={page.image ? styles.split : styles.page} aria-label={`Page ${index + 1} of ${total}`}>
+      {page.actions ? (
+        <article className={styles.boardPage} aria-label={`Page ${index + 1} of ${total}`}>
+          <CallToActionBoard page={page} headingRef={headingRef} />
+        </article>
+      ) : (
+      <article className={!page.image ? styles.page : page.textBelow ? styles.stacked : styles.split} aria-label={`Page ${index + 1} of ${total}`}>
         {page.image && (
           <div className={styles.figure}>
             <GameImage file={page.image.file} alt={page.image.alt} ratio="16 / 9" className={styles.image} />
@@ -41,6 +47,7 @@ export function RevealSequence() {
           ))}
         </div>
       </article>
+      )}
 
       <nav className={styles.controls} aria-label="Pages">
         <button className="btn btn--quiet" disabled={index === 0} onClick={() => setIndex(index - 1)}>
