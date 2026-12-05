@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { BALANCE } from '../../content/balance';
 import { evidenceById } from '../../content/evidence';
 import { locationById, locations } from '../../content/locations';
 import type { LocationId } from '../../content/types';
-import { useGame, visibleLocations } from '../../state/store';
+import { availableMeetings, isNight, useGame, visibleLocations } from '../../state/store';
 import { LivingBackdrop } from './LivingBackdrop';
+import { lampLight } from './night';
 import { CatSprite, ContactShadow, InvestigatorSprite } from './Sprites';
 import {
   CAT_START,
@@ -109,6 +111,10 @@ export function MapScreen() {
   const { goTo, deliverCat, catchCat, catDelivered, visitedLocations } = save;
   // The cat is in town from the start until it is brought to the Science Center.
   const catHere = !catDelivered;
+  const night = isNight(save);
+  // The first time the map is seen at night, the night falls slowly over it.
+  const [nightFalls] = useState(() => night && !save.announced.includes('night'));
+  const whatsonLocked = availableMeetings(save).length === 0;
 
   const playerEl = useRef<HTMLDivElement>(null);
   const catEl = useRef<HTMLDivElement>(null);
@@ -122,8 +128,8 @@ export function MapScreen() {
   const [toast, setToast] = useState<string | null>(null);
 
   // The loop reads these through refs, so it never has to restart.
-  const live = useRef({ places, catHere, near, goTo, deliverCat, catchCat });
-  live.current = { places, catHere, near, goTo, deliverCat, catchCat };
+  const live = useRef({ places, catHere, near, goTo, deliverCat, catchCat, night });
+  live.current = { places, catHere, near, goTo, deliverCat, catchCat, night };
 
   function enter(id: LocationId) {
     world.player = [...ENTRIES[id]] as Pt;
@@ -270,12 +276,24 @@ export function MapScreen() {
         ce.style.zIndex = String(1000 + Math.round(cat.pos[1]) + (cat.mode === 'carried' ? 2 : 0));
         const cdx = cat.pos[0] - catPrev[0];
         const cdy = cat.pos[1] - catPrev[1];
-        const catMoving = Math.hypot(cdx, cdy) > 0.05 && cat.mode !== 'dance';
+        const catMoving = Math.hypot(cdx, cdy) > 0.05 && cat.mode !== 'dance' && cat.mode !== 'carried';
         ce.classList.toggle('walking', catMoving);
-        if (Math.abs(cdx) > 0.05) ce.classList.toggle(styles.facingLeft, cdx < 0);
+        // The dance and the ride in the investigator's arms face the player.
+        if (cat.mode === 'dance' || cat.mode === 'carried') ce.dataset.dir = 's';
+        else if (catMoving) ce.dataset.dir = Math.abs(cdx) > Math.abs(cdy) * 0.9 ? (cdx > 0 ? 'e' : 'w') : cdy > 0 ? 's' : 'n';
         catPrev = [cat.pos[0], cat.pos[1]];
         ce.classList.toggle(styles.dancing, cat.mode === 'dance');
+        ce.classList.toggle('dancing', cat.mode === 'dance');
         ce.classList.toggle(styles.carried, cat.mode === 'carried');
+      }
+
+      // At night the two are dim, and warm up near the lamp in the square.
+      for (const [el, pos] of [[pe, world.player], [ce, cat.pos]] as const) {
+        if (!el) continue;
+        const glow = L.night ? lampLight(pos[0], pos[1]) : 0;
+        el.style.filter = L.night
+          ? `brightness(${(0.7 + glow * 0.4).toFixed(2)}) saturate(${(0.75 + glow * 0.3).toFixed(2)}) sepia(${(glow * 0.3).toFixed(2)})`
+          : '';
       }
 
       // ── Which place is the investigator standing at? ──
@@ -337,6 +355,13 @@ export function MapScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catHere]);
 
+  useEffect(() => {
+    if (!nightFalls) return;
+    useGame.getState().markAnnounced('night');
+    say('Night falls on Vila do Sol. Keep investigating.');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function walkTo(target: Pt, thenEnter: LocationId | null) {
     route.current = findPath(world.player, target);
     pendingEnter.current = thenEnter;
@@ -355,7 +380,7 @@ export function MapScreen() {
   return (
     <section className={styles.screen} aria-label="Map of Vila do Sol">
       <div className={styles.map} ref={mapEl} onPointerDown={onMapPointer}>
-        <LivingBackdrop />
+        <LivingBackdrop night={night} falling={nightFalls} />
 
         <ul className={styles.places}>
           {places.map((place) => {
@@ -405,12 +430,12 @@ export function MapScreen() {
         </ul>
 
         <div ref={playerEl} className={styles.player} data-dir="s" style={pct(world.player)}>
-          <ContactShadow width={72} />
+          <ContactShadow width={56} />
           <InvestigatorSprite />
         </div>
         {catHere && (
-          <div ref={catEl} className={styles.cat} style={pct(world.cat.pos)}>
-            <ContactShadow width={80} />
+          <div ref={catEl} className={styles.cat} data-dir="s" style={pct(world.cat.pos)}>
+            <ContactShadow width={48} />
             <CatSprite />
           </div>
         )}
@@ -433,7 +458,12 @@ export function MapScreen() {
           <span aria-hidden="true">💬</span> Talk to people
         </li>
         <li>
-          <span aria-hidden="true">🔎</span> Collect clues
+          <span aria-hidden="true">🔎</span>{' '}
+          {whatsonLocked ? (
+            <strong>Collect {BALANCE.meeting1Evidence} clues to unlock Whatson</strong>
+          ) : (
+            'Collect clues'
+          )}
         </li>
         <li>
           <span aria-hidden="true">🧵</span> Connect them on your Evidence Board

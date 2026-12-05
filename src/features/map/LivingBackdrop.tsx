@@ -1,37 +1,88 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { GameImage } from '../../ui/GameImage';
-import { LoopVideo } from '../../ui/LoopVideo';
+import { createGulls } from './gulls';
+import { createNightLife } from './night';
+import { createSea } from './seaShader';
 import styles from './LivingBackdrop.module.css';
 
-/**
- * The map of Vila do Sol as a living picture: a short silent video, looped without a visible jump. The still
- * map stays underneath as the first thing shown, as the fallback when the video cannot play, and as the
- * picture for people who asked their device for less motion.
- *
- * The video (vila-do-sol-video.mp4) is the same scene as the still map, framed a little differently: one
- * video pixel is 1 / 0.927 map pixels across and 1 / 0.892 map pixels down, and map y = 0 sits at video y = 41.
- * The numbers below place it so that every position of the game (roads, entrances, places) still lines up.
- */
-const SRC = `${import.meta.env.BASE_URL}images/vila-do-sol-video.mp4`;
-const VIDEO_W = 1280;
-const VIDEO_H = 720;
-const SCALE_X = 0.927;
-const SCALE_Y = 0.892;
-const TOP_OFFSET = 41;
-const FIT = {
-  left: '0%',
-  top: `${(-TOP_OFFSET / SCALE_Y / 776) * 100}%`,
-  width: `${(VIDEO_W / SCALE_X / 1312) * 100}%`,
-  height: `${(VIDEO_H / SCALE_Y / 776) * 100}%`,
-};
+const url = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
+const FRAMES_PER_SECOND = 30;
+const MAX_WIDTH = 1640;
 
-export function LivingBackdrop() {
-  const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const reduced = useMemo(
-    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-    [],
-  );
+function load(file: string) {
+  return new Promise<HTMLImageElement>((done, failed) => {
+    const image = new Image();
+    image.onload = () => done(image);
+    image.onerror = failed;
+    image.src = url(file);
+  });
+}
+
+/**
+ * The map of Vila do Sol as a living picture: the sea moves, the wind shakes the trees and gulls fly over, all
+ * drawn without any video, so there is never a jump or a flash. The still map stays underneath as the first thing
+ * shown, as the fallback without WebGL, and as the picture for people who asked their device for less motion.
+ * At night the picture changes, the gulls go to sleep and the lighthouse and the fireflies come out; when
+ * `falling` is set, the night comes slowly over the day.
+ */
+export function LivingBackdrop({ night, falling }: { night: boolean; falling: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const box = host.current;
+    if (!box || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let gone = false;
+    let frame = 0;
+    // The canvases are made here, so a remount always starts with a fresh drawing context.
+    const seaCanvas = document.createElement('canvas');
+    const airCanvas = document.createElement('canvas');
+    seaCanvas.className = styles.sea;
+    airCanvas.className = styles.air;
+    box.append(seaCanvas, airCanvas);
+    let sea: ReturnType<typeof createSea> = null;
+    const air = airCanvas.getContext('2d');
+    const creatures = night ? createNightLife() : createGulls();
+
+    function fit() {
+      const width = Math.min(MAX_WIDTH, Math.round(box!.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5)));
+      if (!width || seaCanvas.width === width) return;
+      seaCanvas.width = airCanvas.width = width;
+      seaCanvas.height = airCanvas.height = Math.round((width * 776) / 1312);
+    }
+
+    Promise.all([load(night ? 'map-vila-do-sol-night.webp' : 'map-vila-do-sol.webp'), load('map-sea-mask.png')])
+      .then(([base, mask]) => {
+        if (gone) return;
+        fit();
+        sea = createSea(seaCanvas, base, mask, night);
+        if (!sea) seaCanvas.remove();
+        let last = 0;
+        const tick = (now: number) => {
+          frame = requestAnimationFrame(tick);
+          if (now - last < 1000 / FRAMES_PER_SECOND - 2) return;
+          last = now;
+          fit();
+          sea?.draw(now / 1000);
+          if (air) {
+            air.setTransform(airCanvas.width / 960, 0, 0, airCanvas.height / 568, 0, 0);
+            air.clearRect(0, 0, 960, 568);
+            creatures(air, now / 1000);
+          }
+        };
+        frame = requestAnimationFrame(tick);
+      })
+      .catch(() => {
+        /* The still picture is already there. */
+      });
+
+    return () => {
+      gone = true;
+      cancelAnimationFrame(frame);
+      sea?.release();
+      seaCanvas.remove();
+      airCanvas.remove();
+    };
+  }, [night]);
 
   return (
     <div className={styles.backdrop}>
@@ -40,13 +91,14 @@ export function LivingBackdrop() {
         alt="Illustrated map of Vila do Sol: the bay and harbor, the town, the hills, and the industrial area beyond them."
         ratio="1312 / 776"
       />
-      {!reduced && !failed && (
-        <div className={playing ? styles.videoLayerOn : styles.videoLayer} aria-hidden="true">
-          <LoopVideo src={SRC} className={styles.video} style={FIT} onPlaying={() => setPlaying(true)} onFail={() => setFailed(true)} />
-          {/* The generator's mark sits in the open sea at the bottom right: a soft haze covers it. */}
-          <div className={styles.haze} />
-        </div>
-      )}
+      <div className={[styles.layer, night ? styles.night : '', falling ? styles.nightfall : ''].join(' ')}>
+        {night && (
+          <img className={styles.nightPicture} src={url('map-vila-do-sol-night.webp')} alt="" aria-hidden="true" />
+        )}
+        <div ref={host} className={styles.life} aria-hidden="true" />
+        {/* The old lamp under the big tree in the square. */}
+        <span className={night ? styles.lampNight : styles.lamp} aria-hidden="true" />
+      </div>
     </div>
   );
 }

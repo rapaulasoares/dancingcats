@@ -1,85 +1,43 @@
 import type { LocationId } from '../../content/types';
+import { MASK_BITS, MASK_COLS, MASK_ROWS } from './walkMask';
 
 /**
- * Where the investigator can walk on the illustrated map of Vila do Sol.
- * Every coordinate is in pixels of the map image (map-vila-do-sol.webp, 1312 × 776),
+ * Where the investigator can walk on the map of Vila do Sol.
+ * Every coordinate is in pixels of a 1312 × 776 map (the picture itself is larger, in the same shape),
  * so the same numbers work at any screen size.
  *
- * The walkable area is the union of the roads (lines with a half-width) and the
- * open spaces (circles). Change these numbers if the map art changes.
+ * The walkable ground comes from walkMask.ts, exported with the map picture, plus the trails added below.
  */
 export const MAP_W = 1312;
 export const MAP_H = 776;
 
 export type Pt = [number, number];
 
-export const ROADS: { pts: Pt[]; r: number }[] = [
-  // The lane through the fishing community, east to the market.
-  { pts: [[60, 465], [140, 455], [240, 412], [330, 398], [450, 385], [512, 425], [570, 452], [620, 446]], r: 28 },
-  // A street all the way round the fish market.
-  {
-    pts: [[512, 425], [503, 370], [530, 333], [620, 322], [712, 332], [738, 385], [732, 440], [640, 460], [570, 452], [512, 425]],
-    r: 20,
-  },
-  // The dirt lane below the community houses, along the beach to the harbor cobbles.
-  { pts: [[200, 556], [330, 556], [420, 545], [470, 525]], r: 22 },
-  // From the top of the market street up to the clinic, between the houses.
-  { pts: [[625, 326], [632, 292], [640, 266]], r: 22 },
-  // Down from the market to the harbor cobbles and the docks.
-  { pts: [[620, 440], [560, 472], [480, 522], [430, 548]], r: 28 },
-  { pts: [[560, 472], [540, 565]], r: 22 },
-  // The market street east to the town square.
-  { pts: [[620, 440], [720, 440], [800, 418], [850, 398]], r: 26 },
-  // From the square down to the Science Center terrace, around the left of the building.
-  { pts: [[930, 410], [950, 452], [960, 500], [990, 540], [1040, 572]], r: 20 },
-  // Out along the long dock below the harbor.
-  { pts: [[500, 585], [470, 640]], r: 16 },
-  // The dirt road from the clinic up to Dona Rosa's house.
-  { pts: [[612, 265], [520, 255], [420, 235], [335, 205], [330, 188]], r: 18 },
-  // The road from the clinic up the hill to Tucano Industrial.
-  { pts: [[612, 265], [690, 262], [720, 218], [800, 190], [870, 168], [905, 140], [880, 114], [840, 116]], r: 18 },
-  // A path from the factory road to the channel at the north point.
-  { pts: [[905, 140], [950, 158], [978, 172]], r: 16 },
-  // From the west side of the square up to the clinic road.
-  { pts: [[790, 330], [772, 285], [745, 245]], r: 18 },
-];
-
-export const PLAZAS: { c: Pt; r: number }[] = [
-  { c: [870, 362], r: 95 }, // the town square around the big tree
-  { c: [620, 446], r: 40 }, // in front of the market
-  { c: [490, 527], r: 55 }, // the harbor cobbles
-  { c: [1030, 572], r: 40 }, // the terrace in front of the Science Center
-  { c: [640, 262], r: 35 }, // the clinic forecourt
-  { c: [255, 420], r: 42 }, // the open ground in the fishing community
-];
-
-/** Places inside the walkable area that cannot be walked through. */
-export const BLOCKS: { c: Pt; r: number }[] = [
-  { c: [862, 335], r: 50 }, // the trunk and low branches of the big tree in the square
-];
-
-/** Buildings inside the walkable area: [left, top, right, bottom]. */
-export const BLOCK_BOXES: [number, number, number, number][] = [
-  [527, 343, 714, 430], // the fish market
+/** Paths the game needs that the picture's mask does not have (lines with a half-width). */
+export const TRAILS: { pts: Pt[]; r: number }[] = [
+  // The cobbled quay from the harbor to the market and on to the square, kept wide and smooth.
+  { pts: [[440, 552], [482, 532], [540, 508], [600, 486], [660, 462], [730, 430], [790, 410]], r: 14 },
+  // Through the palms, from the factory yard down to the channel at the north point.
+  { pts: [[905, 112], [930, 128], [950, 152], [978, 172]], r: 14 },
 ];
 
 /** Where the investigator stands to go into each place. */
 export const ENTRIES: Record<LocationId, Pt> = {
-  harbor: [540, 562],
-  market: [620, 440],
+  harbor: [455, 545],
+  market: [660, 462],
   clinic: [612, 265],
   community: [255, 412],
-  square: [850, 398],
+  square: [852, 405],
   rosa: [330, 190],
   tucano: [840, 116],
   channel: [978, 172],
-  science: [995, 540],
+  science: [986, 540],
 };
 
 /** Where the investigator stands when the map opens for the first time. */
-export const START: Pt = [520, 540];
+export const START: Pt = [482, 532];
 /** Where the dancing cat starts. */
-export const CAT_START: Pt = [720, 440];
+export const CAT_START: Pt = [770, 415];
 
 /** How close (in map pixels) counts as "at" a place. */
 export const ENTRY_RADIUS = 34;
@@ -92,14 +50,23 @@ function distToSegment(px: number, py: number, a: Pt, b: Pt): number {
   return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
 }
 
-/** True when a point on the map is on a road or in an open space. */
+let mask: Uint8Array | null = null;
+function maskBytes(): Uint8Array {
+  if (!mask) mask = Uint8Array.from(atob(MASK_BITS), (c) => c.charCodeAt(0));
+  return mask;
+}
+
+/** True when a point on the map is ground one can walk on. */
 export function isWalkable(x: number, y: number): boolean {
-  for (const b of BLOCKS) if (Math.hypot(x - b.c[0], y - b.c[1]) < b.r) return false;
-  for (const [l, t, r, btm] of BLOCK_BOXES) if (x > l && x < r && y > t && y < btm) return false;
-  for (const p of PLAZAS) if (Math.hypot(x - p.c[0], y - p.c[1]) <= p.r) return true;
-  for (const road of ROADS) {
-    for (let i = 0; i < road.pts.length - 1; i++) {
-      if (distToSegment(x, y, road.pts[i], road.pts[i + 1]) <= road.r) return true;
+  const c = Math.floor((x / MAP_W) * MASK_COLS);
+  const r = Math.floor((y / MAP_H) * MASK_ROWS);
+  if (c >= 0 && r >= 0 && c < MASK_COLS && r < MASK_ROWS) {
+    const i = r * MASK_COLS + c;
+    if (maskBytes()[i >> 3] & (1 << (i & 7))) return true;
+  }
+  for (const trail of TRAILS) {
+    for (let i = 0; i < trail.pts.length - 1; i++) {
+      if (distToSegment(x, y, trail.pts[i], trail.pts[i + 1]) <= trail.r) return true;
     }
   }
   return false;

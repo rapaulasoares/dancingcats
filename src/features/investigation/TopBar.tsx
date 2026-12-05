@@ -1,3 +1,4 @@
+import { BALANCE } from '../../content/balance';
 import { interviewById } from '../../content/interviews';
 import { availableMeetings, canSolve, useGame } from '../../state/store';
 import { Magnifier, SpeechBubble } from '../../ui/icons';
@@ -68,13 +69,24 @@ export function TopBar() {
           <button
             className="btn btn--quiet"
             disabled={!meetingReady}
-            title={meetingReady ? undefined : 'Collect more evidence before you talk to Whatson.'}
+            title={meetingReady ? undefined : `Collect ${BALANCE.meeting1Evidence} clues to unlock the talk with Whatson.`}
             onClick={() => goTo({ screen: 'meeting' })}
           >
             <span className={styles.talkIcon}>
               <SpeechBubble />
             </span>
             Talk to Whatson
+            {/* Says outright what opens the talk, and how far along the player is. */}
+            {!meetingReady && (
+              <span className={styles.lock}>
+                <span aria-hidden="true">
+                  🔒 {evidenceCount}/{BALANCE.meeting1Evidence} clues
+                </span>
+                <span className={styles.srOnly}>
+                  , locked: {evidenceCount} of {BALANCE.meeting1Evidence} clues collected
+                </span>
+              </span>
+            )}
           </button>
           {whatsonCalls && (
             <span className={styles.bubble} role="status">

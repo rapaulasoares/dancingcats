@@ -81,51 +81,38 @@
 }
 
 .player {
-  width: 3.4%;
+  width: 4.4%;
 }
 
 .cat {
-  width: 3.6%;
+  width: 5.6%;
 }
 
-.player svg,
-.cat svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.facingLeft svg {
-  transform: scaleX(-1);
-}
-
-/* The sick cat stops to spin, jerk and hop: "dancing". */
-.dancing svg {
+/* The sick cat stops to jerk and hop: "dancing". */
+.dancing > div {
+  transform-origin: 50% 90%;
   animation: dance 0.65s ease-in-out infinite;
 }
 
 @keyframes dance {
-  0% {
+  0%,
+  100% {
     transform: rotate(0deg) translateY(0);
   }
   25% {
-    transform: rotate(-35deg) translateY(-25%);
+    transform: rotate(-14deg) translateY(-14%);
   }
   50% {
-    transform: rotate(180deg) translateY(0);
+    transform: rotate(6deg) translateY(0);
   }
   75% {
-    transform: rotate(320deg) translateY(-15%);
-  }
-  100% {
-    transform: rotate(360deg) translateY(0);
+    transform: rotate(16deg) translateY(-18%);
   }
 }
 
 .carried {
-  width: 2.8%;
-  margin-top: -2.2%;
+  width: 4.2%;
+  margin-top: -1.6%;
 }
 
 /* ── Messages ── */

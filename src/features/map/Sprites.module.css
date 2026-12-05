@@ -1,223 +1,152 @@
-/* ── Which drawing of the detective is visible: set by data-dir on the character's box ── */
-.viewS,
-.viewN,
-.viewE {
-  display: none;
+/* ── The sheets of drawings ── */
+.investigator,
+.catSprite {
+  width: 100%;
+  background-repeat: no-repeat;
+  background-position: 0% 0%;
 }
 
-:global([data-dir='s']) .viewS,
-:global([data-dir='n']) .viewN,
-:global([data-dir='e']) .viewE,
-:global([data-dir='w']) .viewE {
-  display: block;
+/* 6 drawings across, 4 rows. */
+.investigator {
+  aspect-ratio: 150 / 242;
+  background-size: 600% 400%;
 }
 
-/* Facing west mirrors the side drawing. */
-:global([data-dir='w']) .viewE {
-  transform: translateX(30px) scaleX(-1);
+/* 12 drawings across (1 standing, 6 walking, 5 dancing), 4 rows. */
+.catSprite {
+  aspect-ratio: 270 / 230;
+  background-size: 1200% 400%;
 }
 
-/* Every part turns around its own joint. */
-.legL,
-.legR,
-.legFar,
-.legNear,
-.armL,
-.armR,
-.armFar,
-.armNear,
-.body,
-.head,
-.catLegBackFar,
-.catLegFrontFar,
-.catLegBackNear,
-.catLegFrontNear,
-.catTail,
-.catBody,
-.catHead,
-.lens,
-.lensNear {
-  transform-box: fill-box;
+/* ── The way they face picks the row ── */
+:global([data-dir='s']) > .investigator,
+:global([data-dir='s']) > .catSprite {
+  background-position-y: 0%;
 }
-.legL,
-.legR,
-.legFar,
-.legNear,
-.catLegBackFar,
-.catLegFrontFar,
-.catLegBackNear,
-.catLegFrontNear {
-  transform-origin: 50% 8%;
+:global([data-dir='w']) > .investigator,
+:global([data-dir='w']) > .catSprite {
+  background-position-y: 33.3333%;
 }
-.armL,
-.armR,
-.armFar,
-.armNear {
-  transform-origin: 50% 6%;
+:global([data-dir='e']) > .investigator,
+:global([data-dir='e']) > .catSprite {
+  background-position-y: 66.6667%;
 }
-.catTail {
-  transform-origin: 90% 90%;
+:global([data-dir='n']) > .investigator,
+:global([data-dir='n']) > .catSprite {
+  background-position-y: 100%;
 }
-.head {
-  transform-origin: 50% 90%;
+
+/* ── Walking ── */
+:global(.walking) > .investigator {
+  animation: detective-walk 0.55s steps(5) infinite;
 }
-.body {
+@keyframes detective-walk {
+  from {
+    background-position-x: 20%;
+  }
+  to {
+    background-position-x: 120%;
+  }
+}
+:global(.walking[data-dir='s']) > .catSprite {
+  animation: cat-walk-s 0.44s steps(4) infinite;
+}
+@keyframes cat-walk-s {
+  from {
+    background-position-x: 9.0909%;
+  }
+  to {
+    background-position-x: 45.4545%;
+  }
+}
+:global(.walking[data-dir='w']) > .catSprite {
+  animation: cat-walk-w 0.66s steps(6) infinite;
+}
+@keyframes cat-walk-w {
+  from {
+    background-position-x: 9.0909%;
+  }
+  to {
+    background-position-x: 63.6364%;
+  }
+}
+:global(.walking[data-dir='e']) > .catSprite {
+  animation: cat-walk-e 0.44s steps(4) infinite;
+}
+@keyframes cat-walk-e {
+  from {
+    background-position-x: 9.0909%;
+  }
+  to {
+    background-position-x: 45.4545%;
+  }
+}
+:global(.walking[data-dir='n']) > .catSprite {
+  animation: cat-walk-n 0.55s steps(5) infinite;
+}
+@keyframes cat-walk-n {
+  from {
+    background-position-x: 9.0909%;
+  }
+  to {
+    background-position-x: 54.5455%;
+  }
+}
+
+/* ── Dancing ── */
+:global(.dancing[data-dir='s']) > .catSprite {
+  animation: cat-dance-s 1s steps(5) infinite;
+}
+@keyframes cat-dance-s {
+  from {
+    background-position-x: 63.6364%;
+  }
+  to {
+    background-position-x: 109.0909%;
+  }
+}
+:global(.dancing[data-dir='w']) > .catSprite {
+  animation: cat-dance-w 0.8s steps(4) infinite;
+}
+@keyframes cat-dance-w {
+  from {
+    background-position-x: 63.6364%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+:global(.dancing[data-dir='e']) > .catSprite {
+  animation: cat-dance-e 1s steps(5) infinite;
+}
+@keyframes cat-dance-e {
+  from {
+    background-position-x: 63.6364%;
+  }
+  to {
+    background-position-x: 109.0909%;
+  }
+}
+:global(.dancing[data-dir='n']) > .catSprite {
+  animation: cat-dance-n 0.8s steps(4) infinite;
+}
+@keyframes cat-dance-n {
+  from {
+    background-position-x: 63.6364%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+
+/* ── Standing still: the detective breathes ── */
+.investigator {
   transform-origin: 50% 100%;
-}
-.catHead {
-  transform-origin: 20% 80%;
-}
-
-/* ── Standing still: the detective breathes, the cat flicks its tail ── */
-.body {
   animation: breathe 3.2s ease-in-out infinite;
-}
-.catTail {
-  animation: tail-idle 2.4s ease-in-out infinite;
 }
 @keyframes breathe {
   50% {
     transform: scaleY(1.018);
-  }
-}
-@keyframes tail-idle {
-  50% {
-    transform: rotate(12deg);
-  }
-}
-
-/* ── Walking: a stride is 0.52 s. The box gets the class "walking" while it moves ── */
-:global(.walking) .body {
-  animation: bob 0.26s ease-in-out infinite;
-}
-:global(.walking) .head {
-  animation: head-bob 0.26s ease-in-out infinite;
-}
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-1.1px);
-  }
-}
-@keyframes head-bob {
-  0%,
-  100% {
-    transform: rotate(-1.5deg);
-  }
-  50% {
-    transform: rotate(1.5deg);
-  }
-}
-
-/* Seen from the front or the back the legs step up and down, the arms swing a little. */
-:global(.walking) .legL,
-:global(.walking) .legR {
-  animation: step 0.52s ease-in-out infinite;
-}
-:global(.walking) .legR {
-  animation-delay: -0.26s;
-}
-@keyframes step {
-  0%,
-  100% {
-    transform: translateY(0) scaleY(1);
-  }
-  50% {
-    transform: translateY(-2.4px) scaleY(0.82);
-  }
-}
-:global(.walking) .armL,
-:global(.walking) .armR {
-  animation: swing-front 0.52s ease-in-out infinite;
-}
-:global(.walking) .armR {
-  animation-delay: -0.26s;
-}
-@keyframes swing-front {
-  0%,
-  100% {
-    transform: rotate(5deg);
-  }
-  50% {
-    transform: rotate(-5deg);
-  }
-}
-
-/* Seen from the side the legs and arms swing like a real stride. */
-:global(.walking) .legNear {
-  animation: stride 0.52s ease-in-out infinite;
-}
-:global(.walking) .legFar {
-  animation: stride 0.52s ease-in-out infinite reverse;
-}
-:global(.walking) .armNear {
-  animation: arm-stride 0.52s ease-in-out infinite reverse;
-}
-:global(.walking) .armFar {
-  animation: arm-stride 0.52s ease-in-out infinite;
-}
-@keyframes stride {
-  0%,
-  100% {
-    transform: rotate(-17deg);
-  }
-  50% {
-    transform: rotate(17deg);
-  }
-}
-@keyframes arm-stride {
-  0%,
-  100% {
-    transform: rotate(-14deg);
-  }
-  50% {
-    transform: rotate(14deg);
-  }
-}
-
-/* ── The cat walks on four legs, in pairs that alternate ── */
-:global(.walking) .catLegBackNear,
-:global(.walking) .catLegFrontFar {
-  animation: cat-stride 0.4s ease-in-out infinite;
-}
-:global(.walking) .catLegFrontNear,
-:global(.walking) .catLegBackFar {
-  animation: cat-stride 0.4s ease-in-out infinite reverse;
-}
-:global(.walking) .catBody {
-  animation: cat-bob 0.2s ease-in-out infinite;
-}
-:global(.walking) .catHead {
-  animation: cat-nod 0.4s ease-in-out infinite;
-}
-:global(.walking) .catTail {
-  animation: tail-walk 0.8s ease-in-out infinite;
-}
-@keyframes cat-stride {
-  0%,
-  100% {
-    transform: rotate(-20deg);
-  }
-  50% {
-    transform: rotate(20deg);
-  }
-}
-@keyframes cat-bob {
-  50% {
-    transform: translateY(-0.7px);
-  }
-}
-@keyframes cat-nod {
-  50% {
-    transform: rotate(-4deg);
-  }
-}
-@keyframes tail-walk {
-  50% {
-    transform: rotate(-14deg);
   }
 }
 
@@ -225,36 +154,20 @@
 .shadow {
   position: absolute;
   left: 50%;
-  bottom: -6%;
-  height: 16%;
-  aspect-ratio: auto;
+  bottom: -4%;
+  height: 14%;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(18, 38, 48, 0.55) 0%, rgba(18, 38, 48, 0.32) 45%, rgba(18, 38, 48, 0) 75%);
+  background: radial-gradient(ellipse at center, rgba(8, 20, 20, 0.62) 0%, rgba(8, 20, 20, 0.36) 45%, rgba(8, 20, 20, 0) 75%);
   filter: blur(0.6px);
   z-index: -1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .body,
-  .catTail,
-  :global(.walking) .body,
-  :global(.walking) .head,
-  :global(.walking) .legL,
-  :global(.walking) .legR,
-  :global(.walking) .legNear,
-  :global(.walking) .legFar,
-  :global(.walking) .armL,
-  :global(.walking) .armR,
-  :global(.walking) .armNear,
-  :global(.walking) .armFar,
-  :global(.walking) .catLegBackNear,
-  :global(.walking) .catLegFrontFar,
-  :global(.walking) .catLegFrontNear,
-  :global(.walking) .catLegBackFar,
-  :global(.walking) .catBody,
-  :global(.walking) .catHead,
-  :global(.walking) .catTail {
+  .investigator,
+  :global(.walking) > .investigator,
+  :global(.walking[data-dir]) > .catSprite,
+  :global(.dancing[data-dir]) > .catSprite {
     animation: none;
   }
 }

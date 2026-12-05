@@ -17,6 +17,7 @@ const {
   visibleQuestions,
   visibleLocations,
   availableMeetings,
+  isNight,
   PHASES,
 } = await import('../src/state/store');
 const { flushSave, SAVE_KEY } = await import('../src/state/persistence');
@@ -637,5 +638,23 @@ describe('what should happen to Tucano', () => {
     expect(isValidAnswer(step, 'a,a,b')).toBe(false);
     expect(isValidAnswer(step, 'a,b,z')).toBe(false);
     expect(isValidAnswer(step, 'a,b,g')).toBe(true);
+  });
+});
+
+describe('night on the map', () => {
+  it('starts as day and turns to night with the second timed meeting', () => {
+    useGame.setState({ ...freshSave(), phase: 'investigation', evidence: ['HAR-01', 'HAR-02', 'HAR-03', 'HAR-04', 'HAR-07', 'HAR-08', 'HAR-09', 'MKT-01', 'MKT-06', 'CLI-04'] });
+    useGame.getState().startFreeMeeting('meeting1');
+    expect(isNight(useGame.getState())).toBe(false);
+    useGame.getState().startFreeMeeting('meeting2');
+    expect(isNight(useGame.getState())).toBe(true);
+  });
+
+  it('also turns to night when something is written in the second talk, but not when it is only skipped', () => {
+    useGame.setState({ ...freshSave(), phase: 'investigation' });
+    useGame.getState().skipFreeMeeting('meeting2');
+    expect(isNight(useGame.getState())).toBe(false);
+    useGame.getState().saveMeetingAnswer('meeting2', 'm2-common', 'They all eat the fish.');
+    expect(isNight(useGame.getState())).toBe(true);
   });
 });

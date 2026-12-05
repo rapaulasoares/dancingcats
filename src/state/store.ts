@@ -87,6 +87,8 @@ export interface SaveGame {
   announced: string[];
   /** Talks whose timed meeting with Whatson has been started or skipped. */
   heldMeetings: string[];
+  /** Night has fallen on the map: set when the second timed meeting with Whatson starts. */
+  night: boolean;
   /** How many pieces of evidence the player had seen on the Evidence Board at their last visit. */
   boardSeen: number;
   board: {
@@ -131,6 +133,7 @@ export function freshSave(): SaveGame {
     catDelivered: false,
     announced: [],
     heldMeetings: [],
+    night: false,
     boardSeen: 0,
     board: { items: {}, notes: [], links: [], topZ: 0 },
     meetings: {},
@@ -293,6 +296,7 @@ export const useGame = create<GameState>()(
           heldMeetings: [...s.heldMeetings, meetingId],
           freeMeeting: { id: meetingId, msLeft: BALANCE.meetingMs },
           meetingOver: false,
+          night: s.night || meetingId === 'meeting2',
           view: { screen: 'meeting' },
         });
       },
@@ -669,6 +673,11 @@ export function availableMeetings(s: SaveGame) {
 /** The talk whose timed meeting is waiting to be offered, if any. */
 export function waitingMeeting(s: SaveGame) {
   return availableMeetings(s).find((m) => !s.heldMeetings.includes(m.id));
+}
+
+/** The map turns to night after the second talk with Whatson: once its meeting ran, or something was written in it. */
+export function isNight(s: SaveGame) {
+  return s.night || Object.values(s.meetings.meeting2 ?? {}).some((text) => text.trim());
 }
 
 export function questionsLeft(s: SaveGame, interviewId: string): number {
