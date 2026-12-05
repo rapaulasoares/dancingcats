@@ -156,10 +156,8 @@ export function InterviewScreen({ interviewId }: { interviewId: string }) {
           ) : (
             <div className={styles.done}>
               <p>You have used all your questions with {who.name}.</p>
-              <button
-                className="btn"
-                onClick={() => goTo({ screen: 'location', locationId: interview.locationId })}
-              >
+              {/* After a conversation, straight to the board: the moment to pin and connect what was said. */}
+              <button className="btn" onClick={() => goTo({ screen: 'board' })}>
                 Say goodbye
               </button>
             </div>
