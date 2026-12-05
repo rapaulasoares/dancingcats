@@ -29,7 +29,12 @@ export const meetings: Meeting[] = [
     id: 'meeting2',
     title: 'Second talk',
     partnerSays: 'Ah, the plot thickens! Now that we have more to go on, let us test our ideas.',
-    availableWhen: { anyOf: [{ evidenceCount: BALANCE.meeting2Evidence }, { hasEvidence: ['SCI-09'] }] },
+    availableWhen: {
+      anyOf: [
+        { evidenceCount: BALANCE.meeting2Evidence },
+        { evidenceCount: BALANCE.meeting2WithLabEvidence, hasEvidence: ['SCI-09'] },
+      ],
+    },
     prompts: [
       { id: 'm2-common', text: 'What might the affected cats and the affected families have in common?', reply: "Interesting! Now ask yourself: where does that come from, and who else is exposed to it?" },
       { id: 'm2-contagious', text: 'Which evidence makes a contagious disease less likely?', reply: "Good thinking. Ask yourself: if it spread from person to person, who else could have caught it?" },

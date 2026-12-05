@@ -22,8 +22,10 @@ export const BALANCE = {
   meetingMs: 180_000,
   /** Evidence needed before the first Team Meeting can be called. */
   meeting1Evidence: 5,
-  /** Evidence needed for the second Team Meeting (it also opens when the lab results arrive). */
+  /** Evidence needed for the second Team Meeting. Keep both second-talk numbers above the first talk's. */
   meeting2Evidence: 10,
+  /** With the lab results in hand, the second Team Meeting needs only this much. */
+  meeting2WithLabEvidence: 8,
   /**
    * When the mud and water samples from around the bay arrive. The tissue analysis comes as soon
    * as the dancing cat is brought to the Science Center; these come later, after more investigating.

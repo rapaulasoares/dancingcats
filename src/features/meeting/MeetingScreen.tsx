@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { meets } from '../../content/conditions';
 import { BALANCE } from '../../content/balance';
 import { meetings, partner } from '../../content/meetings';
-import { progressOf, useGame } from '../../state/store';
+import { availableMeetings, useGame } from '../../state/store';
 import { GameImage } from '../../ui/GameImage';
 import { TypedText } from '../../ui/TypedText';
 import styles from './MeetingScreen.module.css';
@@ -19,11 +18,14 @@ const REPLY_AFTER = 3;
  */
 export function MeetingScreen() {
   const save = useGame();
-  const { goTo, saveMeetingAnswer, sendMeetingAnswer } = save;
+  const { goTo, saveMeetingAnswer, sendMeetingAnswer, openTalk } = save;
   // A timed meeting opens straight on its talk.
   const [openId, setOpenId] = useState<string | null>(save.freeMeeting?.id ?? null);
-  const progress = progressOf(save);
   const open = meetings.find((m) => m.id === openId);
+
+  useEffect(() => {
+    if (openId) openTalk(openId);
+  }, [openId, openTalk]);
 
   return (
     <section className={styles.screen} aria-label="Talk to Whatson">
@@ -41,9 +43,12 @@ export function MeetingScreen() {
               <h1 className={styles.title}>Talk it over</h1>
               <ul className={styles.list}>
                 {meetings.map((m) => {
-                  const ready = meets(m.availableWhen, progress);
+                  const ready = availableMeetings(save).includes(m);
                   const written = Object.values(save.meetings[m.id] ?? {}).filter((t) => t.trim()).length;
-                  const needed = m.id === 'meeting1' ? BALANCE.meeting1Evidence : BALANCE.meeting2Evidence;
+                  const lab = save.evidence.includes('SCI-09');
+                  const needed =
+                    m.id === 'meeting1' ? BALANCE.meeting1Evidence : lab ? BALANCE.meeting2WithLabEvidence : BALANCE.meeting2Evidence;
+                  const missing = Math.max(needed - save.evidence.length, 0);
                   return (
                     <li key={m.id} className={ready ? styles.card : styles.cardLocked}>
                       <div>
@@ -53,9 +58,9 @@ export function MeetingScreen() {
                             ? written > 0
                               ? `You have written ${written} of ${m.prompts.length} answers.`
                               : `${m.prompts.length} questions to think about.`
-                            : `Not yet. Collect ${Math.max(needed - save.evidence.length, 1)} more ${
-                                needed - save.evidence.length === 1 ? 'piece' : 'pieces'
-                              } of evidence${m.id === 'meeting2' ? ', or wait for the laboratory results' : ''}.`}
+                            : `Not yet. Collect ${missing} more ${missing === 1 ? 'piece' : 'pieces'} of evidence${
+                                  m.id === 'meeting2' && !lab ? ' (fewer once the laboratory results arrive)' : ''
+                                }.`}
                         </p>
                       </div>
                       <button className="btn" disabled={!ready} onClick={() => setOpenId(m.id)}>

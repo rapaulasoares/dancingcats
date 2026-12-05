@@ -175,6 +175,8 @@ interface Session {
 interface Actions {
   markAnnounced: (id: string) => void;
   startFreeMeeting: (meetingId: string) => void;
+  /** The player opened a talk with Whatson, in a timed meeting or on their own. */
+  openTalk: (meetingId: string) => void;
   skipFreeMeeting: (meetingId: string) => void;
   closeMeetingOver: () => void;
   startNewGame: (teamName: string) => void;
@@ -304,6 +306,13 @@ export const useGame = create<GameState>()(
           view: { screen: 'meeting' },
         });
       },
+
+      openTalk: (meetingId) =>
+        set((s) =>
+          s.phase === 'investigation' && meetingId === 'meeting2' && availableMeetings(s).some((m) => m.id === meetingId)
+            ? { night: true }
+            : {},
+        ),
 
       skipFreeMeeting: (meetingId) =>
         set((s) => (s.heldMeetings.includes(meetingId) ? {} : { heldMeetings: [...s.heldMeetings, meetingId] })),
@@ -686,7 +695,7 @@ export function waitingMeeting(s: SaveGame) {
   return availableMeetings(s).find((m) => !s.heldMeetings.includes(m.id));
 }
 
-/** The map turns to night after the second talk with Whatson: once its meeting ran, or something was written in it. */
+/** The map turns to night after the second talk with Whatson: once it was opened, or something was written in it. */
 export function isNight(s: SaveGame) {
   return s.night || Object.values(s.meetings.meeting2 ?? {}).some((text) => text.trim());
 }

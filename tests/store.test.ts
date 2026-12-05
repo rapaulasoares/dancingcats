@@ -183,6 +183,18 @@ describe('map and views', () => {
     expect(availableMeetings(game()).map((m) => m.id)).toEqual(['meeting1', 'meeting2']);
   });
 
+  it('the lab results alone do not jump to the second talk: it needs eight pieces of evidence with them', () => {
+    game().collect(['SCI-09']);
+    expect(availableMeetings(game())).toHaveLength(0);
+    const others = evidence.map((e) => e.id).filter((id) => id !== 'SCI-09');
+    game().collect(others.slice(0, 4));
+    expect(availableMeetings(game()).map((m) => m.id)).toEqual(['meeting1']);
+    game().collect(others.slice(4, 6));
+    expect(availableMeetings(game()).map((m) => m.id)).toEqual(['meeting1']);
+    game().collect(others.slice(6, 7));
+    expect(availableMeetings(game()).map((m) => m.id)).toEqual(['meeting1', 'meeting2']);
+  });
+
   it('views are not available outside the investigation', () => {
     useGame.setState({ phase: 'report', view: { screen: 'map' } });
     game().goTo({ screen: 'board' });
@@ -655,6 +667,21 @@ describe('night on the map', () => {
     useGame.getState().skipFreeMeeting('meeting2');
     expect(isNight(useGame.getState())).toBe(false);
     useGame.getState().saveMeetingAnswer('meeting2', 'm2-common', 'They all eat the fish.');
+    expect(isNight(useGame.getState())).toBe(true);
+  });
+});
+
+describe('opening the second talk without the timed meeting', () => {
+  it('turns to night even if nothing is written, but only once the talk is available', () => {
+    useGame.setState({ ...freshSave(), phase: 'investigation' });
+    useGame.getState().openTalk('meeting2');
+    expect(isNight(useGame.getState())).toBe(false);
+    useGame.setState({
+      evidence: ['SCI-09', 'HAR-01', 'HAR-02', 'HAR-03', 'HAR-04', 'HAR-07', 'HAR-08', 'MKT-01'],
+    });
+    useGame.getState().openTalk('meeting1');
+    expect(isNight(useGame.getState())).toBe(false);
+    useGame.getState().openTalk('meeting2');
     expect(isNight(useGame.getState())).toBe(true);
   });
 });
