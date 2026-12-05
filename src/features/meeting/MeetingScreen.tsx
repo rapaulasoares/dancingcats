@@ -7,6 +7,10 @@ import { GameImage } from '../../ui/GameImage';
 import { TypedText } from '../../ui/TypedText';
 import styles from './MeetingScreen.module.css';
 
+/** Without Enter, Whatson comments after this pause, once the answer has a few letters. */
+const REPLY_PAUSE_MS = 2000;
+const REPLY_AFTER = 3;
+
 /**
  * A talk with Whatson Urmind. Whatson asks the questions and
  * the player answers in writing. Nothing here is graded and nothing is
@@ -15,7 +19,7 @@ import styles from './MeetingScreen.module.css';
  */
 export function MeetingScreen() {
   const save = useGame();
-  const { goTo, saveMeetingAnswer } = save;
+  const { goTo, saveMeetingAnswer, sendMeetingAnswer } = save;
   // A timed meeting opens straight on its talk.
   const [openId, setOpenId] = useState<string | null>(save.freeMeeting?.id ?? null);
   const progress = progressOf(save);
@@ -79,11 +83,23 @@ export function MeetingScreen() {
                       className={styles.answer}
                       rows={2}
                       maxLength={500}
-                      placeholder="Your thoughts…"
+                      placeholder="Your thoughts… (press Enter to send)"
                       value={save.meetings[open.id]?.[prompt.id] ?? ''}
                       onChange={(e) => saveMeetingAnswer(open.id, prompt.id, e.target.value)}
+                      // Enter sends the answer, as in a chat; Shift + Enter starts a new line.
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
+                        e.preventDefault();
+                        sendMeetingAnswer(open.id, prompt.id);
+                      }}
                     />
-                    <WhatsonReply key={open.id + prompt.id} answer={save.meetings[open.id]?.[prompt.id] ?? ''} reply={prompt.reply} />
+                    <WhatsonReply
+                      key={open.id + prompt.id}
+                      answer={save.meetings[open.id]?.[prompt.id] ?? ''}
+                      sent={save.sentAnswers.includes(`${open.id}:${prompt.id}`)}
+                      onSend={() => sendMeetingAnswer(open.id, prompt.id)}
+                      reply={prompt.reply}
+                    />
                   </li>
                 ))}
               </ol>
@@ -110,18 +126,21 @@ export function MeetingScreen() {
   );
 }
 
-/** Whatson answers in the chat a moment after the player stops writing. An answer written before is shown at once. */
-function WhatsonReply({ answer, reply }: { answer: string; reply: string }) {
-  const written = answer.trim().length >= 12;
-  const [wasThere] = useState(written);
-  const [shown, setShown] = useState(written);
+/**
+ * Whatson answers in the chat as soon as an answer is sent with Enter, or when the player stops writing for a
+ * couple of seconds. A comment already given is shown at once on a later visit.
+ */
+function WhatsonReply({ answer, sent, onSend, reply }: { answer: string; sent: boolean; onSend: () => void; reply: string }) {
+  const [wasThere] = useState(sent);
   useEffect(() => {
-    if (!written || shown) return;
-    const timer = window.setTimeout(() => setShown(true), 1500);
+    if (sent || answer.trim().length < REPLY_AFTER) return;
+    // Every new letter starts the wait again.
+    const timer = window.setTimeout(onSend, REPLY_PAUSE_MS);
     return () => window.clearTimeout(timer);
-  }, [answer, written, shown]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answer, sent]);
 
-  if (!shown) return null;
+  if (!sent || !answer.trim()) return null;
   return (
     <p className={styles.reply} role="status">
       <strong>Whatson:</strong> {wasThere ? reply : <TypedText text={reply} startDelay={600} />}

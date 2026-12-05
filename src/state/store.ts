@@ -87,6 +87,8 @@ export interface SaveGame {
   announced: string[];
   /** Talks whose timed meeting with Whatson has been started or skipped. */
   heldMeetings: string[];
+  /** Answers to Whatson the player has sent with Enter, as "meetingId:promptId": he has commented on these. */
+  sentAnswers: string[];
   /** Night has fallen on the map: set when the second timed meeting with Whatson starts. */
   night: boolean;
   /** How many pieces of evidence the player had seen on the Evidence Board at their last visit. */
@@ -134,6 +136,7 @@ export function freshSave(): SaveGame {
     announced: [],
     heldMeetings: [],
     night: false,
+    sentAnswers: [],
     boardSeen: 0,
     board: { items: {}, notes: [], links: [], topZ: 0 },
     meetings: {},
@@ -201,6 +204,7 @@ interface Actions {
   removeLink: (id: string) => void;
 
   saveMeetingAnswer: (meetingId: string, promptId: string, text: string) => void;
+  sendMeetingAnswer: (meetingId: string, promptId: string) => void;
 
   beginReport: () => boolean;
   /** Locks the answer of the current step of the meeting. Ignored if it does not fit the step. */
@@ -533,6 +537,13 @@ export const useGame = create<GameState>()(
       removeLink: (id) =>
         set((s) => ({ board: { ...s.board, links: s.board.links.filter((l) => l.id !== id) } })),
 
+
+      sendMeetingAnswer: (meetingId, promptId) =>
+        set((s) => {
+          const key = `${meetingId}:${promptId}`;
+          if (!s.meetings[meetingId]?.[promptId]?.trim() || s.sentAnswers.includes(key)) return {};
+          return { sentAnswers: [...s.sentAnswers, key] };
+        }),
 
       saveMeetingAnswer: (meetingId, promptId, text) =>
         set((s) => ({

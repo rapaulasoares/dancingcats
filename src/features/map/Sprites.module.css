@@ -18,6 +18,13 @@
   background-size: 1200% 400%;
 }
 
+.catCarried {
+  width: 100%;
+  aspect-ratio: 232 / 128;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
 /* ── The way they face picks the row ── */
 :global([data-dir='s']) > .investigator,
 :global([data-dir='s']) > .catSprite {

@@ -658,3 +658,15 @@ describe('night on the map', () => {
     expect(isNight(useGame.getState())).toBe(true);
   });
 });
+
+describe('sending an answer to Whatson', () => {
+  it('marks it once, and only when something was written', () => {
+    useGame.setState({ ...freshSave(), phase: 'investigation' });
+    useGame.getState().sendMeetingAnswer('meeting1', 'm1-pattern');
+    expect(useGame.getState().sentAnswers).toEqual([]);
+    useGame.getState().saveMeetingAnswer('meeting1', 'm1-pattern', 'ok');
+    useGame.getState().sendMeetingAnswer('meeting1', 'm1-pattern');
+    useGame.getState().sendMeetingAnswer('meeting1', 'm1-pattern');
+    expect(useGame.getState().sentAnswers).toEqual(['meeting1:m1-pattern']);
+  });
+});

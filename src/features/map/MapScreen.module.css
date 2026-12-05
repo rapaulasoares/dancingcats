@@ -81,11 +81,11 @@
 }
 
 .player {
-  width: 4.4%;
+  width: 3%;
 }
 
 .cat {
-  width: 5.6%;
+  width: 4.3%;
 }
 
 /* The sick cat stops to jerk and hop: "dancing". */
@@ -111,8 +111,8 @@
 }
 
 .carried {
-  width: 4.2%;
-  margin-top: -1.6%;
+  width: 3.1%;
+  margin-top: -1.5%;
 }
 
 /* ── Messages ── */

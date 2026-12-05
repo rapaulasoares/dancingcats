@@ -12,8 +12,13 @@ export function InvestigatorSprite() {
   return <div className={styles.investigator} style={sheet('detective-sprites.webp')} aria-hidden="true" />;
 }
 
-export function CatSprite() {
-  return <div className={styles.catSprite} style={sheet('cat-sprites.webp')} aria-hidden="true" />;
+/** In the investigator's arms the cat is a single drawing, lying on its back. */
+export function CatSprite({ carried = false }: { carried?: boolean }) {
+  return carried ? (
+    <div className={styles.catCarried} style={sheet('cat-carried.webp')} aria-hidden="true" />
+  ) : (
+    <div className={styles.catSprite} style={sheet('cat-sprites.webp')} aria-hidden="true" />
+  );
 }
 
 export function ContactShadow({ width = 70 }: { width?: number }) {

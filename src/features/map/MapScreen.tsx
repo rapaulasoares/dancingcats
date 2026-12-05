@@ -197,7 +197,7 @@ export function MapScreen() {
       const cat = world.cat;
       if (L.catHere) {
         if (cat.mode === 'carried') {
-          cat.pos = [world.player[0] - 10, world.player[1] - 2];
+          cat.pos = [world.player[0] - 2, world.player[1] - 2];
           if (dist(world.player, ENTRIES.science) <= ENTRY_RADIUS + 10) {
             L.deliverCat();
             cat.mode = 'wander';
@@ -435,8 +435,8 @@ export function MapScreen() {
         </div>
         {catHere && (
           <div ref={catEl} className={styles.cat} data-dir="s" style={pct(world.cat.pos)}>
-            <ContactShadow width={48} />
-            <CatSprite />
+            {!carrying && <ContactShadow width={48} />}
+            <CatSprite carried={carrying} />
           </div>
         )}
 
