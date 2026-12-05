@@ -1,5 +1,7 @@
+/* The video stays inside this box's own stack, so it can never be drawn over what lies on the scene. */
 .media {
   position: relative;
+  z-index: 0;
 }
 
 .layer,

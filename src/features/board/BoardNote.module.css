@@ -3,7 +3,7 @@
   position: absolute;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #f3df6f 0 26px, #f8e98e 26px);
+  background: linear-gradient(180deg, #f3df6f 0 54px, #f8e98e 54px);
   box-shadow: 0 3px 5px rgba(42, 33, 24, 0.35), 0 10px 16px rgba(42, 33, 24, 0.18);
   transform: rotate(-1.5deg);
 }
@@ -25,21 +25,28 @@
   outline-offset: 6px;
 }
 
+/* The title is large in board units: on a tablet the whole wall is shown at less than half size. */
 .heading {
-  padding: 8px 16px 0;
+  padding: 16px 16px 0;
   font-family: var(--font-typewriter);
-  font-size: 18px;
-  letter-spacing: 0.1em;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--stamp-red);
+  color: var(--ink);
   pointer-events: none;
+}
+
+.conclusion .heading {
+  padding-top: 8px;
+  color: var(--stamp-red);
 }
 
 .face,
 .text {
   flex: 1;
   width: 100%;
-  padding: 36px 16px 16px;
+  padding: 18px 16px 16px;
   border: none;
   background: transparent;
   font-family: var(--font-hand);
@@ -83,7 +90,7 @@
 }
 
 .placeholder {
-  color: rgba(42, 33, 24, 0.45);
+  color: rgba(42, 33, 24, 0.65);
 }
 
 /* The evidence a conclusion rests on, written in by the game as strings are tied. */

@@ -14,6 +14,9 @@ interface Camera {
 }
 
 const MAX_SCALE = 1.4;
+/** The smallest zoom at which handwriting on a note can be comfortably read while typing it. */
+const WRITING_SCALE = 0.8;
+const ZOOM_AFTER_TAP_MS = 350;
 const TAGS: Tag[] = ['important', 'unsure', 'notRelevant'];
 
 /**
@@ -213,14 +216,39 @@ export function BoardScreen({ readOnly = false }: { readOnly?: boolean }) {
 
   function newNote(kind: NoteKind) {
     if (!camera) return;
-    const x = (size.w / 2 - camera.x) / camera.scale - NOTE_SIZE[kind].width / 2;
-    const y = (size.h / 2 - camera.y) / camera.scale - NOTE_SIZE[kind].height / 2;
+    let x = (size.w / 2 - camera.x) / camera.scale - NOTE_SIZE[kind].width / 2;
+    let y = (size.h / 2 - camera.y) / camera.scale - NOTE_SIZE[kind].height / 2;
+    // A new note never lands right on top of one that is still there.
+    while (board.notes.some((n) => Math.abs(n.x - x) < 60 && Math.abs(n.y - y) < 60) && x < BOARD.width - 600) {
+      x += 90;
+      y += 90;
+    }
     setConnecting(false);
     setConnectFrom(null);
     // The new note lands on the board empty, so it can be moved and tied to evidence before anything is written.
     // Tap it to write.
     setEditingNote(null);
     addNote(x, y, kind);
+  }
+
+  /** Writing on a wall seen from far away: come closer to the note, high enough to stay above a tablet keyboard. */
+  function write(id: string) {
+    setEditingNote(id);
+    const note = board.notes.find((n) => n.id === id);
+    if (!note) return;
+    const { width } = NOTE_SIZE[note.kind ?? 'note'];
+    // Only once the tap is completely over: moving the note from under the finger sooner would count as a tap
+    // on the cork, which closes (and throws away) the empty note.
+    setTimeout(() => {
+      setCamera((c) => {
+        if (!c || c.scale >= WRITING_SCALE) return c;
+        return settle({
+          scale: WRITING_SCALE,
+          x: size.w / 2 - (note.x + width / 2) * WRITING_SCALE,
+          y: size.h * 0.12 - note.y * WRITING_SCALE,
+        });
+      });
+    }, ZOOM_AFTER_TAP_MS);
   }
 
   function doneEditing(id: string) {
@@ -344,7 +372,7 @@ export function BoardScreen({ readOnly = false }: { readOnly?: boolean }) {
                 editing={editingNote === note.id}
                 basedOn={evidenceTiedTo(note.id)}
                 onTap={(tapped) => {
-                  if (!readOnly && !pick(tapped)) setEditingNote(tapped);
+                  if (!readOnly && !pick(tapped)) write(tapped);
                 }}
                 onDrag={drag}
                 onDrop={(dropped, x, y) => {

@@ -21,6 +21,7 @@
 
 .name {
   position: absolute;
+  z-index: 1;
   left: 0.75rem;
   top: 0.75rem;
   padding: 0.15rem 0.7rem;
@@ -35,9 +36,12 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
+/* Safari on iPad can paint a playing video over its neighbours: the circles get their own layer above it. */
 .hotspots {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  transform: translateZ(0);
   list-style: none;
   margin: 0;
   padding: 0;

@@ -21,6 +21,8 @@
   touch-action: none;
   user-select: none;
   overflow: hidden;
+  /* The layers on the map (characters stand by their height on it) stay inside it, under every pop-up. */
+  isolation: isolate;
 }
 
 /* ── Place names, standing on each entrance ── */

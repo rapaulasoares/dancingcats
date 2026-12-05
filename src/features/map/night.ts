@@ -1,6 +1,13 @@
 /** What lights up at night on the map. Drawing coordinates are those of a 960 × 568 map. */
 const LIGHTHOUSE = { x: 869, y: 40 };
-const SQUARE = { x: 630, y: 290, rx: 92, ry: 42 };
+/** Where fireflies gather: the square, and the forest around Dona Rosa's house (around it and further to the left, clear of the list in the corner). */
+const SWARMS = [
+  { x: 630, y: 290, rx: 92, ry: 42, count: 30 },
+  { x: 180, y: 146, rx: 55, ry: 28, count: 16 },
+  { x: 232, y: 78, rx: 85, ry: 26, count: 16 },
+  { x: 326, y: 122, rx: 55, ry: 40, count: 16 },
+  { x: 62, y: 208, rx: 48, ry: 40, count: 14 },
+];
 /** The foot of the lamp in the square. */
 const LAMP_FOOT = { x: 629, y: 302 };
 
@@ -24,17 +31,20 @@ function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, co
   ctx.fill();
 }
 
-/** The turning beams of the lighthouse, and fireflies in the square. */
+/** The turning beams of the lighthouse, and the fireflies. */
 export function createNightLife() {
-  const flies = Array.from({ length: 30 }, () => ({
-    angle: between(0, Math.PI * 2),
-    radius: Math.sqrt(between(0.05, 1)),
-    height: between(4, 46),
-    f1: between(0.25, 0.8),
-    f2: between(0.4, 1.1),
-    f3: between(0, 20),
-    blink: between(1.1, 2.6),
-  }));
+  const flies = SWARMS.flatMap((swarm) =>
+    Array.from({ length: swarm.count }, () => ({
+      swarm,
+      angle: between(0, Math.PI * 2),
+      radius: Math.sqrt(between(0.05, 1)),
+      height: between(4, 46),
+      f1: between(0.25, 0.8),
+      f2: between(0.4, 1.1),
+      f3: between(0, 20),
+      blink: between(1.1, 2.6),
+    })),
+  );
 
   return function draw(ctx: CanvasRenderingContext2D, t: number) {
     ctx.save();
@@ -68,8 +78,8 @@ export function createNightLife() {
     for (const f of flies) {
       const a = f.angle + Math.sin(t * f.f1 * 0.5 + f.f3) * 0.55;
       const r = f.radius * (1 + Math.sin(t * f.f2 * 0.6 + f.f3 * 2) * 0.16);
-      const x = SQUARE.x + Math.cos(a) * SQUARE.rx * r + Math.sin(t * f.f2 * 2.1 + f.f3) * 5;
-      const y = SQUARE.y + Math.sin(a) * SQUARE.ry * r - f.height + Math.sin(t * f.f1 * 2.7 + f.f3) * 6;
+      const x = f.swarm.x + Math.cos(a) * f.swarm.rx * r + Math.sin(t * f.f2 * 2.1 + f.f3) * 5;
+      const y = f.swarm.y + Math.sin(a) * f.swarm.ry * r - f.height + Math.sin(t * f.f1 * 2.7 + f.f3) * 6;
       const light = Math.pow(Math.max(0, Math.sin(t * f.blink + f.f3 * 3)), 2);
       if (light < 0.03) continue;
       glow(ctx, x, y, 9, '190, 255, 90', light * 0.65);

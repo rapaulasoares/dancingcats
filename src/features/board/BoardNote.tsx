@@ -82,7 +82,7 @@ export function BoardNote(p: Props) {
       className={classes}
       style={{ left: x, top: y, width: size.width, minHeight: size.height, zIndex: p.dragging ? 100000 : note.z }}
     >
-      {isConclusion && <span className={styles.heading}>Conclusion</span>}
+      <span className={styles.heading}>{isConclusion ? 'Conclusion' : 'Note'}</span>
       {editing ? (
         <>
           <textarea
